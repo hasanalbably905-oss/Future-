@@ -140,7 +140,7 @@
 
 {#if authOpen}
   <div class="auth-backdrop" role="presentation" onclick={(e) => { if (e.target === e.currentTarget && signedIn) authOpen = false; }}>
-    <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <dialog open class="auth-card" aria-modal="true" aria-labelledby="auth-title">
       <div class="auth-top"><a class="logo" href="/">FUTURE<span>.</span></a><span class="secure-label">● SECURE ACCESS</span></div>
       <div class="auth-mark">F<span>.</span></div>
       <div class="overline centered">WELCOME TO THE ARCADE</div>
@@ -156,6 +156,6 @@
       </form>
       <div class="auth-switch">{authMode === 'login' ? 'New to Future?' : 'Already have an account?'} <button onclick={() => { authMode = authMode === 'login' ? 'register' : 'login'; message = ''; }}>{authMode === 'login' ? 'Create account' : 'Sign in'}</button></div>
       <div class="auth-disclaimer">DEMO CREDITS ONLY · NO DEPOSITS OR WITHDRAWALS</div>
-    </section>
+    </dialog>
   </div>
 {/if}
