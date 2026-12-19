@@ -10,7 +10,7 @@ const crypto = require('node:crypto');
 const wallet = require('./wallet');
 
 const HOST = process.env.HOST || '0.0.0.0';
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.API_PORT) || Number(process.env.PORT) || 3000;
 const COOKIE_SECURE = process.env.COOKIE_SECURE === '1'; // فعّله خلف HTTPS
 const ALLOW_REGISTRATION = process.env.ALLOW_REGISTRATION !== '0'; // 0 = إغلاق التسجيل
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // خلف Nginx أو ما يشبهه
