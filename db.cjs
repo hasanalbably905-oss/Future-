@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const DATA_DIR = path.join(__dirname, 'data');
 const FALLBACK_FILE = path.join(DATA_DIR, 'fallback-db.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let fallback = { users: {}, sessions: {}, resetTokens: {}, wallets: {}, contacts: [], migrations: {} };
+let fallback = { users: {}, sessions: {}, resetTokens: {}, wallets: {}, contacts: [], transactions: [], migrations: {} };
 function saveFallback() {
   const tmp = FALLBACK_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(fallback), { mode: 0o600 });
@@ -51,7 +51,7 @@ async function init() {
   }
   const { Pool } = require('pg');
   pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
-  await pool.query("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), provider TEXT NOT NULL DEFAULT 'email', password_updated_at TIMESTAMPTZ); CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS sessions_email_idx ON sessions(email); CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at); CREATE TABLE IF NOT EXISTS password_reset_tokens (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL); CREATE TABLE IF NOT EXISTS demo_wallets (email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE, balance NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (balance >= 0)); CREATE TABLE IF NOT EXISTS contact_messages (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, name TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());");
+  await pool.query("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), provider TEXT NOT NULL DEFAULT 'email', password_updated_at TIMESTAMPTZ); CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS sessions_email_idx ON sessions(email); CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at); CREATE TABLE IF NOT EXISTS password_reset_tokens (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL); CREATE TABLE IF NOT EXISTS demo_wallets (email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE, balance NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (balance >= 0)); CREATE TABLE IF NOT EXISTS contact_messages (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, name TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE TABLE IF NOT EXISTS admin_wallet_transactions (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, admin_username TEXT NOT NULL, action TEXT NOT NULL, amount NUMERIC(14,2) NOT NULL, old_balance NUMERIC(14,2) NOT NULL, new_balance NUMERIC(14,2) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());");
   // Import existing JSON accounts and demo balances once; ON CONFLICT keeps this safe on every restart.
   const oldUsers = readLegacyJson('users.json');
   for (const [email, record] of Object.entries(oldUsers)) {
@@ -147,6 +147,74 @@ async function credit(email,amount) {
   await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,0) ON CONFLICT(email) DO NOTHING',[email]);
   const {rows}=await pool.query('UPDATE demo_wallets SET balance=balance+$2 WHERE email=$1 RETURNING balance',[email,amount]);return Number(rows[0].balance);
 }
+
+async function adminOverview() {
+  if (!pool) {
+    const users = Object.keys(fallback.users);
+    const totalBalance = users.reduce((sum, email) => sum + (Number(fallback.wallets[email]) || 0), 0);
+    return { users: users.length, totalBalance: Math.round(totalBalance * 100) / 100, adjustments: (fallback.transactions || []).length, storage: 'temporary-json' };
+  }
+  const [u, w, t] = await Promise.all([
+    pool.query('SELECT COUNT(*)::int AS count FROM users'),
+    pool.query('SELECT COALESCE(SUM(balance),0)::numeric AS total FROM demo_wallets'),
+    pool.query('SELECT COUNT(*)::int AS count FROM admin_wallet_transactions')
+  ]);
+  return { users: u.rows[0].count, totalBalance: Number(w.rows[0].total), adjustments: t.rows[0].count, storage: 'postgres' };
+}
+async function adminListUsers(search = '') {
+  const q = String(search || '').trim().toLowerCase().slice(0, 120);
+  if (!pool) {
+    return Object.entries(fallback.users)
+      .filter(([email]) => !q || email.toLowerCase().includes(q))
+      .sort((a,b) => String(b[1].createdAt || '').localeCompare(String(a[1].createdAt || '')))
+      .slice(0, 200)
+      .map(([email, user]) => ({ email, createdAt: user.createdAt || null, provider: user.provider || 'email', balance: Number(fallback.wallets[email]) || 0 }));
+  }
+  const { rows } = await pool.query(
+    'SELECT u.email, u.created_at AS "createdAt", u.provider, COALESCE(w.balance,0)::numeric AS balance FROM users u LEFT JOIN demo_wallets w ON w.email=u.email WHERE ($1 = \'\' OR LOWER(u.email) LIKE $2) ORDER BY u.created_at DESC LIMIT 200',
+    [q, '%' + q + '%']
+  );
+  return rows.map(r => ({ ...r, balance: Number(r.balance) }));
+}
+async function adminAdjustBalance(email, action, amount, adminUsername) {
+  if (!Number.isFinite(amount) || amount < 0 || amount > 1000000000 || (action !== 'set' && amount <= 0)) throw new Error('Invalid amount');
+  if (!pool) {
+    if (!fallback.users[email]) return null;
+    const oldBalance = Number(fallback.wallets[email]) || 0;
+    const newBalance = action === 'add' ? oldBalance + amount : action === 'subtract' ? oldBalance - amount : amount;
+    if (newBalance < 0 || !Number.isFinite(newBalance) || newBalance > 999999999999) throw new Error('Insufficient balance or invalid result');
+    fallback.wallets[email] = Math.round(newBalance * 100) / 100;
+    fallback.transactions ||= [];
+    fallback.transactions.unshift({ email, adminUsername, action, amount: Math.round(amount * 100) / 100, oldBalance, newBalance: fallback.wallets[email], createdAt: new Date().toISOString() });
+    fallback.transactions = fallback.transactions.slice(0, 2000);
+    saveFallback();
+    return { email, oldBalance, newBalance: fallback.wallets[email] };
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const user = await client.query('SELECT email FROM users WHERE email=$1 FOR UPDATE', [email]);
+    if (!user.rowCount) { await client.query('ROLLBACK'); return null; }
+    await client.query('INSERT INTO demo_wallets(email,balance) VALUES($1,0) ON CONFLICT(email) DO NOTHING', [email]);
+    const current = await client.query('SELECT balance FROM demo_wallets WHERE email=$1 FOR UPDATE', [email]);
+    const oldBalance = Number(current.rows[0].balance);
+    const newBalance = action === 'add' ? oldBalance + amount : action === 'subtract' ? oldBalance - amount : amount;
+    if (newBalance < 0 || !Number.isFinite(newBalance) || newBalance > 999999999999) throw new Error('Insufficient balance or invalid result');
+    await client.query('UPDATE demo_wallets SET balance=$2 WHERE email=$1', [email, newBalance.toFixed(2)]);
+    await client.query('INSERT INTO admin_wallet_transactions(email,admin_username,action,amount,old_balance,new_balance) VALUES($1,$2,$3,$4,$5,$6)', [email, adminUsername, action, amount.toFixed(2), oldBalance.toFixed(2), newBalance.toFixed(2)]);
+    await client.query('COMMIT');
+    return { email, oldBalance, newBalance };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally { client.release(); }
+}
+async function adminListTransactions() {
+  if (!pool) return (fallback.transactions || []).slice(0, 100);
+  const { rows } = await pool.query('SELECT id, email, admin_username AS "adminUsername", action, amount::numeric AS amount, old_balance::numeric AS "oldBalance", new_balance::numeric AS "newBalance", created_at AS "createdAt" FROM admin_wallet_transactions ORDER BY created_at DESC LIMIT 100');
+  return rows.map(r => ({ ...r, amount: Number(r.amount), oldBalance: Number(r.oldBalance), newBalance: Number(r.newBalance) }));
+}
+
 async function addContact(email,name,message) {
   if(!pool){fallback.contacts.push({email,name,message,at:new Date().toISOString()});saveFallback();return;}
   await pool.query('INSERT INTO contact_messages(email,name,message) VALUES($1,$2,$3)',[email,name,message]);
@@ -155,4 +223,4 @@ async function cleanup() {
   if(!pool){const n=Date.now();for(const [k,v] of Object.entries(fallback.sessions))if(v.expires<n)delete fallback.sessions[k];for(const [k,v] of Object.entries(fallback.resetTokens))if(v.expires<n)delete fallback.resetTokens[k];saveFallback();return;}
   await pool.query('DELETE FROM sessions WHERE expires_at<NOW()');await pool.query('DELETE FROM password_reset_tokens WHERE expires_at<NOW()');
 }
-module.exports={init,getUser,createUser,updatePassword,createSession,getSession,deleteSession,deleteSessionsByEmail,createResetToken,getResetToken,deleteResetToken,deleteResetTokensByEmail,getBalance,debit,credit,addContact,cleanup};
+module.exports={init,getUser,createUser,updatePassword,createSession,getSession,deleteSession,deleteSessionsByEmail,createResetToken,getResetToken,deleteResetToken,deleteResetTokensByEmail,getBalance,debit,credit,adminOverview,adminListUsers,adminAdjustBalance,adminListTransactions,addContact,cleanup};
