@@ -166,3 +166,54 @@ button:hover,.auth-submit:hover{
   .sidebar,.topbar,.header{background-position:right -125px top -130px;background-size:190px auto}
   .footer{background-position:right -35px center;background-size:115px auto}
 }
+
+
+/* FUTURE wallet balance — Thrill-inspired compact balance pill */
+.topbar .wallet-chip{
+  position:relative;display:flex;align-items:center;gap:12px;
+  min-width:176px;padding:9px 14px 9px 10px;
+  border:1px solid #344b3b;border-radius:12px;
+  background:linear-gradient(110deg,#111a15 0%,#0c120f 100%);
+  box-shadow:inset 0 1px 0 #ffffff08,0 5px 18px #0003;
+}
+.topbar .wallet-icon{
+  width:34px;height:34px;flex:none;border-radius:10px;
+  background:linear-gradient(145deg,#c6ff8b,#8edb55);
+  color:#10200d;font-size:18px;
+  box-shadow:0 0 18px #a8f36a30;
+}
+.topbar .wallet-chip small{
+  color:#8b9b8f;font-size:8px;font-weight:800;letter-spacing:1.25px;
+}
+.topbar .wallet-chip b{
+  margin-top:4px;color:#f4fff3;font-size:15px;font-weight:850;
+  font-variant-numeric:tabular-nums;letter-spacing:.1px;
+}
+.topbar .wallet-chip:after{
+  content:"";width:6px;height:6px;margin-left:auto;flex:none;
+  border-right:1.5px solid #91a995;border-bottom:1.5px solid #91a995;
+  transform:rotate(45deg) translateY(-2px);opacity:.8;
+}
+.topbar .guest-wallet{opacity:.92}
+.topbar .account-chip{
+  border:1px solid #202e25;border-radius:11px;
+  background:#0d1410;padding:7px 11px;
+}
+.topbar .avatar{
+  background:#1d3022;color:#baff83;
+  box-shadow:inset 0 0 0 1px #a8f36a26;
+}
+@media(max-width:760px){
+  .topbar .wallet-chip{min-width:0;gap:8px;padding:7px 10px 7px 7px;border-radius:10px}
+  .topbar .wallet-icon{width:30px;height:30px}
+  .topbar .wallet-chip b{font-size:13px}
+  .topbar .wallet-chip small{font-size:7px}
+  .topbar .wallet-chip:after{display:none}
+  .topbar .account-chip{padding:5px 7px}
+}
+@media(max-width:420px){
+  .topbar .wallet-chip{gap:6px;padding-right:8px}
+  .topbar .wallet-chip small{letter-spacing:.7px}
+  .topbar .wallet-chip b{font-size:12px}
+  .topbar .account-email{max-width:75px}
+}
