@@ -351,7 +351,7 @@ const server = http.createServer(async (req, res) => {
 
       case 'GET /api/me':
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
-        return sendJson(res, 200, { email: session.email });
+        const account = await db.getUser(session.email);\n        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email' });
 
       case 'GET /api/wallet': {
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
