@@ -1,0 +1,1 @@
+Place game artwork in this folder. Use crash.png for Crash and keno.png for Keno. The Future lobby loads /images/crash.png and /images/keno.png.
