@@ -135,7 +135,8 @@ setInterval(() => {
   const now = Date.now();
   db.cleanup().catch((error) => console.error('[DB] Cleanup failed:', error));
   for (const [ip, a] of attempts) if (a.reset < now) attempts.delete(ip);
-  for (const [state, r] of oauthStates) if (r.expires < now) oauthStates.delete(state);\n  for (const [token, r] of adminSessions) if (r.expires < now) adminSessions.delete(token);
+  for (const [state, r] of oauthStates) if (r.expires < now) oauthStates.delete(state);
+  for (const [token, r] of adminSessions) if (r.expires < now) adminSessions.delete(token);
 }, 60 * 60 * 1000).unref();
 
 // ---------- الحد من المحاولات ----------
