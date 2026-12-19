@@ -251,7 +251,7 @@ const server = http.createServer(async (req, res) => {
         return sendFile(res, 'keno.js', 'text/javascript; charset=utf-8');
 
       case 'GET /games/crash':
-        if (!session) return sendFile(res, 'login.html', 'text/html; charset=utf-8');
+        if (!session) { res.writeHead(302, { Location: '/' }); return res.end(); }
         return sendFile(res, 'crash.html', 'text/html; charset=utf-8');
 
       case 'GET /games/keno':
