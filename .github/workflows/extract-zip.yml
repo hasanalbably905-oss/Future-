@@ -13,13 +13,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract ZIP
+      - name: Extract ZIP into repository root
         run: |
-          unzip -o future-site.zip -d .
+          mkdir -p /tmp/future-site-extract
+          unzip -o future-site.zip -d /tmp/future-site-extract
+          if [ -d /tmp/future-site-extract/future-site ]; then
+            cp -a /tmp/future-site-extract/future-site/. .
+          else
+            cp -a /tmp/future-site-extract/. .
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add future-site/
+          git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Extract Future site files"
+            git commit -m "Extract Future site files into repository root"
             git push
           fi
