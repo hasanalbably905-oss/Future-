@@ -182,6 +182,15 @@
         <div><div class="overline">PICK YOUR EXPERIENCE</div><h2>Explore games<span>.</span></h2></div>
         <a class="view-all" href="#games">VIEW ALL <span>↗</span></a>
       </div>
+      <div class="advertising-grid" aria-label="Featured game promotions">
+        <a class="game-ad" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+          <div><small>FEATURED EXPERIENCE · 01</small><h3>Take off with Crash</h3><p>Follow the multiplier and choose your moment.</p></div><span class="ad-cta">PLAY NOW ↗</span><span class="ad-glow"></span>
+        </a>
+        <a class="game-ad secondary" href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+          <div><small>NUMBER SPOTLIGHT · 02</small><h3>Your numbers. Your turn.</h3><p>Discover the Keno draw experience.</p></div><span class="ad-cta">EXPLORE ↗</span>
+        </a>
+      </div>
+      <div class="section-top originals-heading"><div><div class="overline">MADE FOR THE FUTURE</div><h2>Future <span>Originals.</span></h2></div><span class="view-all">EXCLUSIVE GAMES</span></div>
       <div class="filter-row"><span class="filter active">All games <b>02</b></span><span class="filter">Arcade</span><span class="filter">Numbers</span><span class="filter">Featured</span></div>
       <div class="game-grid" id="popular">
         <a class="game-card crash-card" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
