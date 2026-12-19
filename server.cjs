@@ -277,6 +277,33 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': adminCookie('', 0) });
       }
 
+      case 'GET /api/admin/overview': {
+        if (!getAdminSession(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+        return sendJson(res, 200, await db.adminOverview());
+      }
+      case 'GET /api/admin/users': {
+        if (!getAdminSession(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+        return sendJson(res, 200, { users: await db.adminListUsers(url.searchParams.get('q') || '') });
+      }
+      case 'GET /api/admin/transactions': {
+        if (!getAdminSession(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+        return sendJson(res, 200, { transactions: await db.adminListTransactions() });
+      }
+      case 'POST /api/admin/wallet': {
+        const admin = getAdminSession(req);
+        if (!admin) return sendJson(res, 401, { error: 'Unauthorized' });
+        const body = await readJson(req);
+        const email = normalizeEmail(body.email);
+        const action = ['add', 'subtract', 'set'].includes(body.action) ? body.action : null;
+        const amount = Number(body.amount);
+        if (!email || !action || !Number.isFinite(amount) || amount < 0 || amount > 1000000000 || (action !== 'set' && amount <= 0)) {
+          return sendJson(res, 400, { error: 'Enter a valid email, action and amount.' });
+        }
+        const result = await db.adminAdjustBalance(email, action, Math.round(amount * 100) / 100, admin.username);
+        if (!result) return sendJson(res, 404, { error: 'User not found.' });
+        return sendJson(res, 200, result);
+      }
+
       case 'GET /api/auth/config':
         return sendJson(res, 200, {
           googleEnabled: Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET),
