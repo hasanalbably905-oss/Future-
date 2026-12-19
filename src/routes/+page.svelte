@@ -134,7 +134,7 @@
     <div class="side-label">MENU</div>
     <a class="side-link active" href="/"><span>⌂</span> Home</a>
     <a class="side-link" href="#games"><span>▦</span> All games</a>
-    <a class="side-link" href="#popular"><span>✦</span> Popular</a>
+    <a class="side-link" href="#popular"><span>✦</span> Popular</a>\n    <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
     <div class="side-label space-top">CATEGORIES</div>
     <a class="side-link" href="#games"><span>🚀</span> Arcade</a>
     <a class="side-link" href="#games"><span>🎯</span> Number games</a>
