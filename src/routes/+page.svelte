@@ -125,7 +125,7 @@
 
 <svelte:head>
   <title>Future — The Arcade</title>
-  <meta name="description" content="Explore the Future demo arcade." />
+  <meta name="description" content="Explore the Future arcade." />
 </svelte:head>
 
 <div class="app-shell">
@@ -139,8 +139,8 @@
     <a class="side-link" href="#games"><span>🚀</span> Arcade</a>
     <a class="side-link" href="#games"><span>🎯</span> Number games</a>
     <div class="sidebar-bottom">
-      <div class="demo-note"><span class="demo-pulse"></span><div><b>DEMO ARCADE</b><small>Play with free credits</small></div></div>
-      <div class="side-foot">FUTURE © 2026<br/>DEMO MODE ONLY</div>
+      <div class="demo-note"><span class="demo-pulse"></span><div><b>FUTURE ARCADE</b><small>Play with free credits</small></div></div>
+      <div class="side-foot">FUTURE © 2026<br/>YOUR ARCADE EXPERIENCE</div>
     </div>
   </aside>
 
@@ -150,11 +150,11 @@
       <div class="crumb">ARCADE <span>/</span> LOBBY</div>
       <div class="top-right">
         {#if signedIn}
-          <div class="wallet-chip"><span class="wallet-icon">＄</span><div><small>DEMO BALANCE</small><b>{money(balance)}</b></div></div>
+          <div class="wallet-chip"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>{money(balance)}</b></div></div>
           <div class="account-chip"><span class="avatar">{currentEmail.slice(0,1).toUpperCase()}</span><span class="account-email">{currentEmail}</span></div>
           <button class="outline-btn" onclick={logout}>Log out</button>
         {:else}
-          <div class="wallet-chip guest-wallet"><span class="wallet-icon">＄</span><div><small>DEMO BALANCE</small><b>$1,000.00</b></div></div>
+          <div class="wallet-chip guest-wallet"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>$1,000.00</b></div></div>
           <button class="primary-btn small-btn" onclick={() => openAuth('login')}>Sign in <span>↗</span></button>
         {/if}
       </div>
@@ -164,14 +164,14 @@
       <div class="welcome-copy">
         <div class="overline"><span class="green-dot"></span> THE NEXT LEVEL OF PLAY</div>
         <h1>Enter the world<br/><em>of Future.</em></h1>
-        <p>A fresh arcade experience. Discover your next favourite game and play with free demo credits.</p>
+        <p>A fresh arcade experience. Discover your next favourite game and play with complimentary credits.</p>
         <a class="primary-btn explore-btn" href="#games">Explore games <span>→</span></a>
       </div>
       <div class="welcome-art" aria-label="Decorative arcade artwork">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
         <div class="orb-core"><span>F</span></div>
         <div class="float-card float-top"><span class="float-icon">✦</span><div><b>PLAY YOUR WAY</b><small>Choose your game</small></div></div>
-        <div class="float-card float-bottom"><span class="float-icon green-icon">↗</span><div><b>FUTURE ARCADE</b><small>Always in demo mode</small></div></div>
+        <div class="float-card float-bottom"><span class="float-icon green-icon">↗</span><div><b>FUTURE ARCADE</b><small>Ready when you are</small></div></div>
         <div class="art-glow"></div>
       </div>
       <div class="hero-index">01 <span>—</span> 03</div>
@@ -195,7 +195,7 @@
       </div>
     </section>
 
-    <footer class="footer"><span>FUTURE<span>.</span></span><span>DEMO CREDITS ONLY · NO CASH VALUE</span><span>BUILT FOR THE NEXT GENERATION</span></footer>
+    <footer class="footer"><span>FUTURE<span>.</span></span><span>NO CASH VALUE · NO DEPOSITS OR WITHDRAWALS</span><span>BUILT FOR THE NEXT GENERATION</span></footer>
   </main>
 </div>
 
@@ -206,7 +206,7 @@
         <div class="visual-orbit visual-orbit-a"></div><div class="visual-orbit visual-orbit-b"></div>
         <div class="visual-brand">FUTURE<span>.</span></div>
         <div class="visual-center"><div class="visual-emblem">F<span>.</span></div><div class="visual-kicker">THE ARCADE EXPERIENCE</div><h2>Make your<br/>next move.</h2><p>One account. A whole new world of play.</p></div>
-        <div class="visual-bottom"><span class="visual-live"></span><div><b>DEMO PLAY, YOUR WAY</b><small>Explore games with free demo credits</small></div></div>
+        <div class="visual-bottom"><span class="visual-live"></span><div><b>PLAY YOUR WAY</b><small>Explore games with complimentary credits</small></div></div>
         <div class="visual-decoration">FUTURE / 2026</div>
       </section>
       <section class="auth-content">
@@ -255,7 +255,7 @@
       {#if authMode === 'login' || authMode === 'register'}
         <div class="auth-switch">{authMode === 'login' ? 'New to Future?' : 'Already have an account?'} <button onclick={() => { authMode = authMode === 'login' ? 'register' : 'login'; message = ''; }}>{authMode === 'login' ? 'Create account' : 'Log in'}</button></div>
       {/if}
-      <div class="auth-disclaimer">DEMO CREDITS ONLY · NO DEPOSITS OR WITHDRAWALS</div>
+      <div class="auth-disclaimer">NO DEPOSITS OR WITHDRAWALS</div>
       </section>
     </dialog>
   </div>
