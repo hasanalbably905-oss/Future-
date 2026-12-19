@@ -32,7 +32,7 @@
     if(!running)return;
     const r=await fetch('/api/games/crash/cashout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({roundId})});
     const d=await r.json();clearInterval(tick);running=false;
-    if(!r.ok){if(d.crashed){crashed=true;multiplier=d.multiplier||multiplier;balance=await loadBalance();status='CRASHED · You lost this demo bet.';statusType='error';}else{status=d.error||'Flight ended.';statusType='error';}return;}
+    if(!r.ok){if(d.crashed){crashed=true;multiplier=d.multiplier||multiplier;await loadBalance();status='CRASHED · You lost this demo bet.';statusType='error';}else{status=d.error||'Flight ended.';statusType='error';}return;}
     payout=d.payout;balance=d.balance;multiplier=d.multiplier;status='CASHED OUT · '+d.multiplier.toFixed(2)+'x · '+money(d.payout);statusType='good';
   }
   onMount(loadBalance);onDestroy(()=>clearInterval(tick));
