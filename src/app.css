@@ -127,3 +127,42 @@ body{background:radial-gradient(ellipse at 76% -5%,#38215d66 0,transparent 39%),
   .welcome:after{right:2%;width:65%;height:65%;opacity:.15}
   .game-image:after{opacity:.09}
 }
+
+
+/* FUTURE line artwork — expanded accents */
+.game-card,.stat-card,.balance-card,.dashboard-card,.panel-card,.feature-card{
+  position:relative;isolation:isolate;overflow:hidden;
+}
+.game-card:before,.stat-card:before,.balance-card:before,
+.dashboard-card:before,.panel-card:before,.feature-card:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:0;
+  background:
+    url("https://raw.githubusercontent.com/hasanalbably905-oss/Future-/main/line.png") right -24px center/150px auto no-repeat,
+    url("https://raw.githubusercontent.com/hasanalbably905-oss/Future-/main/line.png") left -55px bottom -65px/125px auto no-repeat;
+  opacity:.11;mix-blend-mode:screen;
+}
+.game-card:hover:before,.stat-card:hover:before,.balance-card:hover:before,
+.dashboard-card:hover:before,.panel-card:hover:before,.feature-card:hover:before{opacity:.2}
+button,.auth-submit,.play-circle{
+  transition:box-shadow .2s ease,border-color .2s ease,filter .2s ease;
+}
+button:hover,.auth-submit:hover{
+  box-shadow:0 0 18px #b89aff22;
+}
+.sidebar,.topbar,.header{
+  background-image:
+    url("https://raw.githubusercontent.com/hasanalbably905-oss/Future-/main/line.png");
+  background-repeat:no-repeat;background-position:right -95px top -110px;
+  background-size:230px auto;
+}
+.footer{
+  background-image:url("https://raw.githubusercontent.com/hasanalbably905-oss/Future-/main/line.png");
+  background-repeat:no-repeat;background-position:right 8% center;background-size:145px auto;
+}
+@media(max-width:760px){
+  .game-card:before,.stat-card:before,.balance-card:before,
+  .dashboard-card:before,.panel-card:before,.feature-card:before{opacity:.07}
+  .sidebar,.topbar,.header{background-position:right -125px top -130px;background-size:190px auto}
+  .footer{background-position:right -35px center;background-size:115px auto}
+}
