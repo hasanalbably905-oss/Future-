@@ -23,6 +23,28 @@ const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const EMAIL_FROM = process.env.EMAIL_FROM || '';
 const oauthStates = new Map();
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || '';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const adminSessions = new Map();
+const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+function adminCookie(token, maxAgeSeconds) {
+  return `admin_sid=${token}; HttpOnly; SameSite=Strict; Path=/api/admin; Max-Age=${maxAgeSeconds}` + (COOKIE_SECURE ? '; Secure' : '');
+}
+function getAdminSession(req) {
+  const token = parseCookies(req).admin_sid;
+  const record = token && adminSessions.get(token);
+  if (!record || record.expires < Date.now()) {
+    if (token) adminSessions.delete(token);
+    return null;
+  }
+  return { token, username: record.username };
+}
+function safeEqualText(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 function hashPassword(password, salt = crypto.randomBytes(16)) {
@@ -113,7 +135,7 @@ setInterval(() => {
   const now = Date.now();
   db.cleanup().catch((error) => console.error('[DB] Cleanup failed:', error));
   for (const [ip, a] of attempts) if (a.reset < now) attempts.delete(ip);
-  for (const [state, r] of oauthStates) if (r.expires < now) oauthStates.delete(state);
+  for (const [state, r] of oauthStates) if (r.expires < now) oauthStates.delete(state);\n  for (const [token, r] of adminSessions) if (r.expires < now) adminSessions.delete(token);
 }, 60 * 60 * 1000).unref();
 
 // ---------- الحد من المحاولات ----------
@@ -229,6 +251,31 @@ const server = http.createServer(async (req, res) => {
     }
 
     switch (`${req.method} ${url.pathname}`) {
+      case 'GET /api/admin/session': {
+        const admin = getAdminSession(req);
+        return admin
+          ? sendJson(res, 200, { authenticated: true, username: admin.username })
+          : sendJson(res, 401, { authenticated: false });
+      }
+      case 'POST /api/admin/login': {
+        if (!ADMIN_USERNAME || !ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Admin login is not configured on the server.' });
+        if (tooManyAttempts('admin:' + clientIp(req))) return sendJson(res, 429, { error: 'Too many attempts. Try again later.' });
+        const body = await readJson(req);
+        const username = typeof body.username === 'string' ? body.username.slice(0, 80) : '';
+        const password = typeof body.password === 'string' ? body.password.slice(0, 128) : '';
+        if (!safeEqualText(username, ADMIN_USERNAME) || !safeEqualText(password, ADMIN_PASSWORD)) {
+          return sendJson(res, 401, { error: 'Invalid admin username or password.' });
+        }
+        const token = crypto.randomBytes(32).toString('hex');
+        adminSessions.set(token, { username: ADMIN_USERNAME, expires: Date.now() + ADMIN_SESSION_TTL_MS });
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': adminCookie(token, ADMIN_SESSION_TTL_MS / 1000) });
+      }
+      case 'POST /api/admin/logout': {
+        const admin = getAdminSession(req);
+        if (admin) adminSessions.delete(admin.token);
+        return sendJson(res, 200, { ok: true }, { 'Set-Cookie': adminCookie('', 0) });
+      }
+
       case 'GET /api/auth/config':
         return sendJson(res, 200, {
           googleEnabled: Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET),
