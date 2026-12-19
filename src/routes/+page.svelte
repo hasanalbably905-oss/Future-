@@ -191,7 +191,7 @@
         </a>
       </div>
       <div class="section-top originals-heading"><div><div class="overline">MADE FOR THE FUTURE</div><h2>Future <span>Originals.</span></h2></div><span class="view-all">EXCLUSIVE GAMES</span></div>
-      <div class="filter-row"><span class="filter active">All games <b>02</b></span><span class="filter">Arcade</span><span class="filter">Numbers</span><span class="filter">Featured</span></div>
+      <div class="filter-row"><span class="filter active">All games <b>05</b></span><span class="filter">Arcade</span><span class="filter">Numbers</span><span class="filter">Featured</span></div>
       <div class="game-grid" id="popular">
         <a class="game-card crash-card" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
           <div class="game-image crash-image"><img src="/images/crash.png" alt="Crash game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback crash-fallback"><span class="rocket">↗</span><div class="trail"></div></div><span class="image-tag">FEATURED</span><span class="game-number">01</span></div>
