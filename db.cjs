@@ -65,15 +65,18 @@ async function init() {
   }
   // Run the all-player balance reset only once; future balances survive restarts/deploys.
   await pool.query('CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())');
-  await pool.query('BEGIN');
+  const client = await pool.connect();
   try {
-    const migration = await pool.query("INSERT INTO app_migrations(name) VALUES('wallets_reset_v1') ON CONFLICT(name) DO NOTHING RETURNING name");
-    await pool.query('ALTER TABLE demo_wallets ALTER COLUMN balance SET DEFAULT 0');
-    if (migration.rowCount === 1) await pool.query('UPDATE demo_wallets SET balance=0');
-    await pool.query('COMMIT');
+    await client.query('BEGIN');
+    const migration = await client.query("INSERT INTO app_migrations(name) VALUES('wallets_reset_v1') ON CONFLICT(name) DO NOTHING RETURNING name");
+    await client.query('ALTER TABLE demo_wallets ALTER COLUMN balance SET DEFAULT 0');
+    if (migration.rowCount === 1) await client.query('UPDATE demo_wallets SET balance=0');
+    await client.query('COMMIT');
   } catch (error) {
-    await pool.query('ROLLBACK');
+    await client.query('ROLLBACK');
     throw error;
+  } finally {
+    client.release();
   }
   console.log('[DB] PostgreSQL connected; schema ready.');
 }
