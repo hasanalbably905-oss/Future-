@@ -18,5 +18,8 @@
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "svelte": "^5.39.6",
     "vite": "^6.4.1"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
   }
 }
