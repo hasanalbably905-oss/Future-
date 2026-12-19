@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Future — تسجيل الدخول</title>
+<style>
+:root {
+  --bg: #0b1020;
+  --surface: #131a2e;
+  --text: #eef2ff;
+  --muted: #9aa6c7;
+  --accent: #7c5cff;
+  --accent-2: #2de2c4;
+  --border: #6b7bb0;
+  --error: #ff8a8a;
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+main { min-height: 100%; display: grid; place-items: center; padding: 24px 20px; }
+.box { background: var(--surface); border-radius: 18px; padding: 32px 28px; width: 100%; max-width: 400px; }
+.logo { font-weight: 800; font-size: 1.5rem; text-align: center; margin-bottom: 18px; }
+.logo span { color: var(--accent-2); }
+h1 { font-size: 1.5rem; text-align: center; margin-bottom: 20px; }
+form { display: grid; gap: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+input {
+  width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font: inherit;
+}
+.btn {
+  padding: 12px 22px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 700;
+}
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.link {
+  background: none; border: 0; cursor: pointer; font: inherit;
+  color: var(--accent-2); text-decoration: underline; padding: 0;
+}
+.switch { text-align: center; color: var(--muted); margin-top: 16px; font-size: 0.95rem; }
+.msg { min-height: 1.5em; text-align: center; color: var(--error); }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 3px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --text: #111827; --muted: #5b6478;
+    --accent-2: #0b7a68; --border: #7a859f; --error: #b42318;
+    color-scheme: light;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="box">
+    <div class="logo">Future<span>.</span></div>
+    <h1 id="title">تسجيل الدخول</h1>
+    <form id="auth-form">
+      <label for="email" class="sr-only">البريد الإلكتروني</label>
+      <input id="email" type="email" name="email" placeholder="البريد الإلكتروني" required autocomplete="username" dir="ltr">
+      <label for="password" class="sr-only">كلمة المرور</label>
+      <input id="password" type="password" name="password" placeholder="كلمة المرور" required minlength="8" maxlength="128" autocomplete="current-password" dir="ltr">
+      <button class="btn" id="submit" type="submit">دخول</button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+    <p class="switch"><span id="toggle-text">ليس لديك حساب؟</span> <button class="link" id="toggle" type="button">أنشئ حساباً</button></p>
+  </div>
+</main>
+<script src="/login.js"></script>
+</body>
+</html>
