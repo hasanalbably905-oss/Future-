@@ -65,7 +65,7 @@ body{background:radial-gradient(ellipse at 76% -5%,#38215d66 0,transparent 39%),
 .auth-content .auth-top{margin-bottom:24px}
 .auth-content .auth-mark{margin:10px auto 17px}
 .auth-content .auth-desc{font-size:12px;line-height:1.7;margin-bottom:22px}
-.auth-content .auth-card h2{font-size:29px}
+.auth-content h2{font-size:29px}
 .auth-content .auth-disclaimer{line-height:1.7}
 .auth-content .auth-switch{line-height:1.8}
 .auth-card-modern form{gap:10px}
