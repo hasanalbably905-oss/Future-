@@ -95,3 +95,35 @@ body{background:radial-gradient(ellipse at 76% -5%,#38215d66 0,transparent 39%),
  .auth-content{padding:20px 17px}
  .auth-content .auth-card h2{font-size:25px}
 }
+
+
+/* FUTURE line artwork — restrained decorative placement */
+.welcome{isolation:isolate}
+.welcome:after{
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  right:18%;top:50%;width:min(42%,520px);height:78%;
+  transform:translateY(-50%);
+  background:url("https://raw.githubusercontent.com/hasanalbably905-oss/Future-/main/line.png") center/contain no-repeat;
+  opacity:.22;filter:drop-shadow(0 0 22px #b89aff55);
+  mix-blend-mode:screen;
+}
+.welcome-copy{z-index:3}
+.welcome-art{z-index:2}
+.game-image{isolation:isolate}
+.game-image:after{
+  content:"";position:absolute;z-index:2;inset:0;pointer-events:none;
+  background:url("https://raw.githubusercontent.com/hasanalbably905-oss/Future-/main/line.png") center/auto 115% no-repeat;
+  opacity:.13;mix-blend-mode:screen;
+}
+.auth-card{position:relative;overflow:hidden;isolation:isolate}
+.auth-card:before{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  width:190px;height:150px;right:-45px;top:-38px;
+  background:url("https://raw.githubusercontent.com/hasanalbably905-oss/Future-/main/line.png") center/contain no-repeat;
+  opacity:.16;mix-blend-mode:screen;
+}
+.auth-card>*{position:relative;z-index:1}
+@media(max-width:760px){
+  .welcome:after{right:2%;width:65%;height:65%;opacity:.15}
+  .game-image:after{opacity:.09}
+}
