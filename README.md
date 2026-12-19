@@ -1,42 +1,48 @@
-# Future — صفحة بتسجيل دخول حقيقي (HTML + Node.js)
+# Future — Node.js web application
 
-## التشغيل
+## Deploy on Render
 
-1. ثبّت Node.js (الإصدار 18 أو أحدث) من nodejs.org
-2. افتح الطرفية داخل هذا المجلد وشغّل:
+This repository includes a Render Blueprint in `render.yaml`.
 
-```
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect the GitHub repository `hasanalbably905-oss/Future-`.
+3. Select the `main` branch and apply the Blueprint.
+4. Render builds with `npm install` and starts with `npm start`.
+5. Open the public `.onrender.com` URL shown by Render.
+
+The app listens on `0.0.0.0` and uses Render's `PORT`. Secure cookies are enabled automatically when `NODE_ENV=production`.
+
+## Run locally
+
+Requires Node.js 18 or newer:
+
+```bash
 npm start
 ```
 
-3. افتح http://127.0.0.1:3000
+Then open http://localhost:3000. No third-party packages are required.
 
-أول ما تدخل يظهر لك تسجيل الدخول. اضغط «أنشئ حساباً» لإنشاء أول حساب.
-لا تحتاج `npm install`، فالمشروع لا يستخدم أي حزم خارجية.
+## Features
 
-## كيف يعمل
+- `/` serves the signed-in page only to users with a valid session; otherwise it serves the login page.
+- Passwords are stored using scrypt with a unique salt.
+- Sessions use HttpOnly, SameSite=Lax cookies and expire after seven days.
+- Login and registration attempts are rate-limited per client address.
+- `GET /health` is a health-check endpoint.
+- Contact messages are stored in `data/messages.jsonl`; accounts are stored in `data/users.json`.
 
-- `/` يرسل الصفحة الرئيسية فقط لمن لديه جلسة صالحة، وغير ذلك يرسل شاشة الدخول.
-- كلمات المرور تُخزَّن مشفّرة بـ scrypt مع salt لكل مستخدم (ولا تُخزَّن كنص).
-- الجلسة في كوكي `HttpOnly` و`SameSite=Lax`، وتنتهي بعد 7 أيام.
-- بعد 10 محاولات دخول أو تسجيل من نفس العنوان خلال 15 دقيقة يتوقف الخادم عن القبول مؤقتاً.
-- رسائل نموذج التواصل تُحفظ في `data/messages.jsonl`، والحسابات في `data/users.json`.
+## Environment variables
 
-## الإعدادات (متغيرات بيئة)
-
-| المتغير | الوصف | الافتراضي |
+| Variable | Purpose | Default |
 | --- | --- | --- |
-| `PORT` | المنفذ | `3000` |
-| `HOST` | العنوان (استخدم `0.0.0.0` لفتحه للشبكة) | `127.0.0.1` |
-| `ALLOW_REGISTRATION` | `0` لإغلاق إنشاء الحسابات الجديدة | مفتوح |
-| `COOKIE_SECURE` | `1` عند التشغيل خلف HTTPS | `0` |
-| `TRUST_PROXY` | `1` إذا كان خلف Nginx أو ما يشبهه | `0` |
+| `PORT` | HTTP port (provided by Render) | `3000` |
+| `HOST` | Bind address | `0.0.0.0` |
+| `ALLOW_REGISTRATION` | Set to `0` to disable new accounts | enabled |
+| `COOKIE_SECURE` | Set to `1` to force Secure cookies | enabled in production |
+| `TRUST_PROXY` | Trust the first X-Forwarded-For address | disabled |
 
-مثال: `ALLOW_REGISTRATION=0 PORT=8080 npm start`
+## Important storage limitation
 
-## قبل النشر على الإنترنت
+The current app stores accounts and contact messages in local JSON files and keeps sessions in memory. Render's free web services use an ephemeral filesystem: local file changes can be lost on redeploy, restart, or instance replacement, and sessions are cleared when the process restarts.
 
-- شغّله خلف HTTPS فعّل معه `COOKIE_SECURE=1`، وإلا ستنتقل كلمات المرور بدون تشفير.
-- الجلسات في الذاكرة، فتُمسح عند إعادة تشغيل الخادم ويحتاج المستخدمون إلى الدخول من جديد.
-- الحسابات في ملف JSON، وهذا يكفي لمشروع صغير. مع نمو المستخدمين انقلها إلى قاعدة بيانات.
-- لا تشارك مجلد `data/`، ففيه بيانات المستخدمين.
+**Do not use this deployment for important or real user accounts until persistent storage or a database is added.** A persistent database is recommended before public production use. HTTPS is provided by Render for the public service URL.

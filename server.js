@@ -8,9 +8,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT) || 3000;
-const COOKIE_SECURE = process.env.COOKIE_SECURE === '1'; // فعّله خلف HTTPS
+const COOKIE_SECURE = process.env.COOKIE_SECURE === '1' || process.env.NODE_ENV === 'production'; // HTTPS على الاستضافة
 const ALLOW_REGISTRATION = process.env.ALLOW_REGISTRATION !== '0'; // 0 = إغلاق التسجيل
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // خلف Nginx أو ما يشبهه
 
@@ -224,6 +224,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     switch (`${req.method} ${url.pathname}`) {
+      case 'GET /health':
+        return sendJson(res, 200, { ok: true, service: 'Future' });
+
       case 'GET /':
         return session
           ? sendFile(res, 'app.html', 'text/html; charset=utf-8')
