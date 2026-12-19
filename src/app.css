@@ -263,3 +263,15 @@ body{background:radial-gradient(ellipse at 76% -5%,#123d6c88 0,transparent 40%),
 .ad-cta{flex:none;padding:10px 13px;border:1px solid #4b9bd0;border-radius:8px;color:#c9eaff;font-size:9px;font-weight:900}
 .ad-glow{position:absolute;width:130px;height:130px;right:24%;border:1px solid #75caff33;border-radius:50%;box-shadow:0 0 45px #258de533;pointer-events:none}
 @media(max-width:760px){.advertising-grid{grid-template-columns:1fr;gap:10px}.game-ad{min-height:125px;padding:18px}.game-ad h3{font-size:19px}}
+
+
+/* Future blue wallet polish — override legacy green wallet styles */
+.topbar .wallet-chip{border-color:#24496a;background:linear-gradient(110deg,#10243a 0%,#0b1726 100%);box-shadow:inset 0 1px 0 #ffffff08,0 8px 28px #0004}
+.topbar .wallet-icon{background:linear-gradient(145deg,#7bcaff,#258de5);color:#061729;box-shadow:0 0 18px #55b8ff35}
+.topbar .wallet-chip small{color:#8ca8c1}
+.topbar .wallet-chip b{color:#f3f9ff}
+.topbar .wallet-chip:after{border-color:#83ceff}
+.topbar .account-chip{border-color:#24415d;background:#0d1928;color:#c3d9eb}
+.topbar .avatar{background:#173957;color:#bde6ff}
+.topbar .wallet-chip.guest-wallet{opacity:.92}
+@media(max-width:760px){.topbar .wallet-chip{border-color:#24496a}.topbar .wallet-icon{background:linear-gradient(145deg,#7bcaff,#258de5)}}
