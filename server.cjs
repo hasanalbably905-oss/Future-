@@ -483,6 +483,24 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000) });
       }
 
+      case 'POST /api/account/password': {
+        if (!session) return sendJson(res, 401, { error: 'Please sign in first.' });
+        if (tooManyAttempts(clientIp(req))) return sendJson(res, 429, { error: 'Too many attempts. Try again later.' });
+        const body = await readJson(req);
+        const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword.slice(0, 128) : '';
+        const newPassword = body.newPassword;
+        if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+          return sendJson(res, 400, { error: 'New password must be 8–128 characters.' });
+        }
+        const record = await db.getUser(session.email);
+        if (!record || !record.hash || !record.salt || !(await verifyPassword(currentPassword, record))) {
+          return sendJson(res, 400, { error: 'Current password is incorrect or this account uses Google sign-in.' });
+        }
+        const hashed = await hashPassword(newPassword);
+        await db.updatePassword(session.email, hashed);
+        await db.deleteResetTokensByEmail(session.email);
+        return sendJson(res, 200, { ok: true });
+      }
       case 'POST /api/logout':
         if (session) await db.deleteSession(session.token);
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
