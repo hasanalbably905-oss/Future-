@@ -7,7 +7,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const wallet = require('./wallet.cjs');
+const db = require('./db.cjs');
 
 const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.API_PORT) || Number(process.env.PORT) || 3000;
@@ -22,30 +22,9 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const EMAIL_FROM = process.env.EMAIL_FROM || '';
-const resetTokens = new Map();
 const oauthStates = new Map();
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
-const USERS_FILE = path.join(DATA_DIR, 'users.json');
-const MESSAGES_FILE = path.join(DATA_DIR, 'messages.jsonl');
-
-fs.mkdirSync(DATA_DIR, { recursive: true });
-
-// ---------- المستخدمون ----------
-let users = {};
-try {
-  users = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
-} catch {
-  users = {};
-}
-
-function saveUsers() {
-  const tmp = USERS_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(users, null, 2), { mode: 0o600 });
-  fs.renameSync(tmp, USERS_FILE);
-}
-
 function hashPassword(password, salt = crypto.randomBytes(16)) {
   return new Promise((resolve, reject) => {
     crypto.scrypt(password, salt, 64, { N: 16384, r: 8, p: 1 }, (err, key) => {
@@ -97,13 +76,12 @@ function normalizeEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 
-// ---------- الجلسات (في الذاكرة) ----------
-const sessions = new Map();
+// ---------- الجلسات ----------
 const crashRounds = new Map();
 
-function createSession(email) {
+async function createSession(email) {
   const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, { email, expires: Date.now() + SESSION_TTL_MS });
+  await db.createSession(token, email, Date.now() + SESSION_TTL_MS);
   return token;
 }
 
@@ -116,15 +94,11 @@ function parseCookies(req) {
   return out;
 }
 
-function getSession(req) {
+async function getSession(req) {
   const token = parseCookies(req).sid;
   if (!token) return null;
-  const session = sessions.get(token);
+  const session = await db.getSession(token);
   if (!session) return null;
-  if (session.expires < Date.now()) {
-    sessions.delete(token);
-    return null;
-  }
   return { token, email: session.email };
 }
 
@@ -137,9 +111,8 @@ function sessionCookie(token, maxAgeSeconds) {
 
 setInterval(() => {
   const now = Date.now();
-  for (const [token, s] of sessions) if (s.expires < now) sessions.delete(token);
+  db.cleanup().catch((error) => console.error('[DB] Cleanup failed:', error));
   for (const [ip, a] of attempts) if (a.reset < now) attempts.delete(ip);
-  for (const [token, r] of resetTokens) if (r.expires < now) resetTokens.delete(token);
   for (const [state, r] of oauthStates) if (r.expires < now) oauthStates.delete(state);
 }, 60 * 60 * 1000).unref();
 
@@ -249,7 +222,7 @@ function cleanText(value, max) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
-    const session = getSession(req);
+    const session = await getSession(req);
 
     if (req.method === 'POST' && !isSameOrigin(req)) {
       return sendJson(res, 403, { error: 'طلب مرفوض' });
@@ -293,12 +266,12 @@ const server = http.createServer(async (req, res) => {
         const profile = await profileResponse.json().catch(() => ({}));
         const email = normalizeEmail(profile.email);
         if (!email || profile.verified_email !== true) return sendJson(res, 403, { error: 'A verified Google email is required.' });
-        if (!users[email]) {
+        if (!(await db.getUser(email))) {
           if (!ALLOW_REGISTRATION) return sendJson(res, 403, { error: 'New accounts are currently disabled.' });
-          users[email] = { ...(await hashPassword(crypto.randomBytes(32).toString('hex'))), createdAt: new Date().toISOString(), provider: 'google' };
-          saveUsers();
+          const record = await hashPassword(crypto.randomBytes(32).toString('hex'));
+          await db.createUser(email, { ...record, createdAt: new Date().toISOString(), provider: 'google' });
         }
-        const token = createSession(email);
+        const token = await createSession(email);
         res.writeHead(302, { ...SECURITY_HEADERS, Location: '/', 'Set-Cookie': [sessionCookie(token, SESSION_TTL_MS / 1000), `oauth_state=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${COOKIE_SECURE ? '; Secure' : ''}`], 'Cache-Control': 'no-store' });
         return res.end();
       }
@@ -310,16 +283,16 @@ const server = http.createServer(async (req, res) => {
         const email = normalizeEmail(body.email);
         if (!email) return sendJson(res, 400, { error: 'Enter a valid email address.' });
         // Always return the same response to avoid revealing registered accounts.
-        if (users[email]) {
+        if (await db.getUser(email)) {
           const rawToken = crypto.randomBytes(32).toString('hex');
           const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-          resetTokens.set(tokenHash, { email, expires: Date.now() + 30 * 60 * 1000 });
+          await db.createResetToken(tokenHash, email, Date.now() + 30 * 60 * 1000);
           const link = publicBaseUrl(req) + '/?reset=' + encodeURIComponent(rawToken);
           try {
             const sent = await sendResetEmail(email, link);
-            if (!sent) { resetTokens.delete(tokenHash); return sendJson(res, 502, { error: 'Could not send the reset email. Please try again later.' }); }
+            if (!sent) { await db.deleteResetToken(tokenHash); return sendJson(res, 502, { error: 'Could not send the reset email. Please try again later.' }); }
           } catch {
-            resetTokens.delete(tokenHash);
+            await db.deleteResetToken(tokenHash);
             return sendJson(res, 502, { error: 'Could not send the reset email. Please try again later.' });
           }
         }
@@ -332,17 +305,16 @@ const server = http.createServer(async (req, res) => {
         const password = body.password;
         if (typeof password !== 'string' || password.length < 8 || password.length > 128) return sendJson(res, 400, { error: 'Password must be 8–128 characters.' });
         const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-        const record = resetTokens.get(tokenHash);
+        const record = await db.getResetToken(tokenHash);
         if (!record || record.expires < Date.now()) {
-          resetTokens.delete(tokenHash);
+          await db.deleteResetToken(tokenHash);
           return sendJson(res, 400, { error: 'This reset link is invalid or expired.' });
         }
         const hashed = await hashPassword(password);
-        users[record.email] = { ...hashed, createdAt: users[record.email]?.createdAt || new Date().toISOString(), passwordUpdatedAt: new Date().toISOString() };
-        saveUsers();
-        resetTokens.delete(tokenHash);
-        for (const [otherHash, other] of resetTokens) if (other.email === record.email) resetTokens.delete(otherHash);
-        for (const [sessionToken, active] of sessions) if (active.email === record.email) sessions.delete(sessionToken);
+        await db.updatePassword(record.email, hashed);
+        await db.deleteResetToken(tokenHash);
+        await db.deleteResetTokensByEmail(record.email);
+        await db.deleteSessionsByEmail(record.email);
         return sendJson(res, 200, { ok: true });
       }
       case 'GET /':
@@ -383,7 +355,7 @@ const server = http.createServer(async (req, res) => {
 
       case 'GET /api/wallet': {
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
-        return sendJson(res, 200, { balance: wallet.getBalance(session.email), currency: 'USD', mode: 'demo' });
+        return sendJson(res, 200, { balance: await db.getBalance(session.email), currency: 'USD', mode: 'demo' });
       }
 
       case 'GET /api/games/crash/status': {
@@ -411,7 +383,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 409, { error: 'لديك جولة Crash نشطة بالفعل' });
         }
         crashRounds.delete(session.email);
-        if (!wallet.debit(session.email, bet)) return sendJson(res, 400, { error: 'رصيدك التجريبي غير كافٍ' });
+        if (!await db.debit(session.email, bet)) return sendJson(res, 400, { error: 'رصيدك التجريبي غير كافٍ' });
         // Server-side crash point; the browser never chooses or controls this value.
         const r = Math.random();
         const crashAt = Math.max(1.01, Math.min(30, 1 / (1 - r)));
@@ -433,7 +405,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 409, { error: 'انفجرت الجولة قبل تثبيت السحب', crashed: true, crashAt: round.crashAt, multiplier: round.crashAt });
         }
         const payout = Math.floor(round.bet * multiplier * 100) / 100;
-        wallet.credit(session.email, payout);
+        await db.credit(session.email, payout);
         crashRounds.delete(session.email);
         return sendJson(res, 200, { multiplier, payout, balance: wallet.getBalance(session.email) });
       }
@@ -485,14 +457,13 @@ const server = http.createServer(async (req, res) => {
         if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
           return sendJson(res, 400, { error: 'كلمة المرور يجب أن تكون بين 8 و128 حرفاً' });
         }
-        if (users[email]) return sendJson(res, 409, { error: 'هذا البريد مسجّل مسبقاً. سجّل الدخول بدلاً من ذلك' });
+        if (await db.getUser(email)) return sendJson(res, 409, { error: 'هذا البريد مسجّل مسبقاً. سجّل الدخول بدلاً من ذلك' });
 
         const record = await hashPassword(password);
-        if (users[email]) return sendJson(res, 409, { error: 'هذا البريد مسجّل مسبقاً. سجّل الدخول بدلاً من ذلك' });
-        users[email] = { ...record, createdAt: new Date().toISOString() };
-        saveUsers();
+        const created = await db.createUser(email, { ...record, createdAt: new Date().toISOString() });
+        if (!created) return sendJson(res, 409, { error: 'هذا البريد مسجّل مسبقاً. سجّل الدخول بدلاً من ذلك' });
 
-        const token = createSession(email);
+        const token = await createSession(email);
         return sendJson(res, 201, { ok: true }, { 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000) });
       }
 
@@ -503,17 +474,17 @@ const server = http.createServer(async (req, res) => {
         const body = await readJson(req);
         const email = normalizeEmail(body.email);
         const password = typeof body.password === 'string' ? body.password.slice(0, 128) : '';
-        const record = email ? users[email] : null;
+        const record = email ? await db.getUser(email) : null;
         const valid = await verifyPassword(password, record || DUMMY_RECORD);
         if (!record || !valid) {
           return sendJson(res, 401, { error: 'البريد أو كلمة المرور غير صحيحة' });
         }
-        const token = createSession(email);
+        const token = await createSession(email);
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000) });
       }
 
       case 'POST /api/logout':
-        if (session) sessions.delete(session.token);
+        if (session) await db.deleteSession(session.token);
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) });
 
       case 'POST /api/contact': {
@@ -524,8 +495,7 @@ const server = http.createServer(async (req, res) => {
         if (!name || !message) {
           return sendJson(res, 400, { error: 'اكتب الاسم والرسالة (الرسالة حتى 2000 حرف)' });
         }
-        const line = JSON.stringify({ at: new Date().toISOString(), from: session.email, name, message });
-        await fs.promises.appendFile(MESSAGES_FILE, line + '\n', { mode: 0o600 });
+        await db.addContact(session.email, name, message);
         return sendJson(res, 201, { ok: true });
       }
 
@@ -541,6 +511,11 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Future يعمل على http://${HOST}:${PORT}`);
+db.init().then(() => {
+  server.listen(PORT, HOST, () => {
+    console.log(`Future يعمل على http://${HOST}:${PORT}`);
+  });
+}).catch((error) => {
+  console.error('[DB] Database initialization failed:', error);
+  process.exit(1);
 });
