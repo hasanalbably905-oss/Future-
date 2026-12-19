@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const DATA_DIR = path.join(__dirname, 'data');
 const FALLBACK_FILE = path.join(DATA_DIR, 'fallback-db.json');
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let fallback = { users: {}, sessions: {}, resetTokens: {}, wallets: {}, contacts: [] };
+let fallback = { users: {}, sessions: {}, resetTokens: {}, wallets: {}, contacts: [], migrations: {} };
 function saveFallback() {
   const tmp = FALLBACK_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(fallback), { mode: 0o600 });
@@ -30,7 +30,15 @@ function importLegacyFallback() {
   }
   saveFallback();
 }
-if (!process.env.DATABASE_URL) importLegacyFallback();
+if (!process.env.DATABASE_URL) {
+  importLegacyFallback();
+  // One-time reset: preserve accounts and sessions, but clear every existing wallet.
+  if (!fallback.migrations.walletsResetV1) {
+    for (const email of Object.keys(fallback.wallets)) fallback.wallets[email] = 0;
+    fallback.migrations.walletsResetV1 = true;
+    saveFallback();
+  }
+}
 
 const hasDatabase = Boolean(process.env.DATABASE_URL);
 let pool = null;
@@ -54,6 +62,18 @@ async function init() {
   const oldWallets = readLegacyJson('demo-wallets.json');
   for (const [email, balance] of Object.entries(oldWallets)) {
     await pool.query('INSERT INTO demo_wallets(email,balance) SELECT $1,$2 WHERE EXISTS (SELECT 1 FROM users WHERE email=$1) ON CONFLICT(email) DO NOTHING', [email, Number(balance) || 0]);
+  }
+  // Run the all-player balance reset only once; future balances survive restarts/deploys.
+  await pool.query('CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())');
+  await pool.query('BEGIN');
+  try {
+    const migration = await pool.query("INSERT INTO app_migrations(name) VALUES('wallets_reset_v1') ON CONFLICT(name) DO NOTHING RETURNING name");
+    await pool.query('ALTER TABLE demo_wallets ALTER COLUMN balance SET DEFAULT 0');
+    if (migration.rowCount === 1) await pool.query('UPDATE demo_wallets SET balance=0');
+    await pool.query('COMMIT');
+  } catch (error) {
+    await pool.query('ROLLBACK');
+    throw error;
   }
   console.log('[DB] PostgreSQL connected; schema ready.');
 }
@@ -109,19 +129,19 @@ async function deleteResetTokensByEmail(email) {
   await pool.query('DELETE FROM password_reset_tokens WHERE email=$1',[email]);
 }
 async function getBalance(email) {
-  if(!pool){if(!Object.hasOwn(fallback.wallets,email)){fallback.wallets[email]=1000;saveFallback();}return Number(fallback.wallets[email])||0;}
-  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,1000) ON CONFLICT(email) DO NOTHING',[email]);
+  if(!pool){if(!Object.hasOwn(fallback.wallets,email)){fallback.wallets[email]=0;saveFallback();}return Number(fallback.wallets[email])||0;}
+  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,0) ON CONFLICT(email) DO NOTHING',[email]);
   const {rows}=await pool.query('SELECT balance FROM demo_wallets WHERE email=$1',[email]);return Number(rows[0].balance);
 }
 async function debit(email,amount) {
   if(!pool){const b=await getBalance(email);if(!Number.isFinite(amount)||amount<=0||b+1e-9<amount)return false;fallback.wallets[email]=Math.round((b-amount)*100)/100;saveFallback();return true;}
-  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,1000) ON CONFLICT(email) DO NOTHING',[email]);
+  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,0) ON CONFLICT(email) DO NOTHING',[email]);
   const r=await pool.query('UPDATE demo_wallets SET balance=balance-$2 WHERE email=$1 AND balance >= $2',[email,amount]);return r.rowCount===1;
 }
 async function credit(email,amount) {
   if(!Number.isFinite(amount)||amount<=0)throw new Error('Invalid demo credit amount');
   if(!pool){const b=await getBalance(email);fallback.wallets[email]=Math.round((b+amount)*100)/100;saveFallback();return fallback.wallets[email];}
-  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,1000) ON CONFLICT(email) DO NOTHING',[email]);
+  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,0) ON CONFLICT(email) DO NOTHING',[email]);
   const {rows}=await pool.query('UPDATE demo_wallets SET balance=balance+$2 WHERE email=$1 RETURNING balance',[email,amount]);return Number(rows[0].balance);
 }
 async function addContact(email,name,message) {
