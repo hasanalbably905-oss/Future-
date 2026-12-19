@@ -267,6 +267,19 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { balance: wallet.getBalance(session.email), currency: 'USD', mode: 'demo' });
       }
 
+      case 'GET /api/games/crash/status': {
+        if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
+        const round = crashRounds.get(session.email);
+        if (!round) return sendJson(res, 404, { error: 'لا توجد جولة نشطة' });
+        const elapsed = (Date.now() - round.startedAt) / 1000;
+        const multiplier = Math.exp(elapsed * 0.115);
+        if (multiplier >= round.crashAt) {
+          crashRounds.delete(session.email);
+          return sendJson(res, 200, { crashed: true, multiplier: round.crashAt, balance: wallet.getBalance(session.email) });
+        }
+        return sendJson(res, 200, { crashed: false, multiplier, balance: wallet.getBalance(session.email) });
+      }
+
       case 'POST /api/games/crash/start': {
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
         const body = await readJson(req);
@@ -298,7 +311,7 @@ const server = http.createServer(async (req, res) => {
         const multiplier = Math.exp(elapsed * 0.115);
         if (multiplier >= round.crashAt) {
           crashRounds.delete(session.email);
-          return sendJson(res, 409, { error: 'انفجرت الجولة قبل تثبيت السحب' });
+          return sendJson(res, 409, { error: 'انفجرت الجولة قبل تثبيت السحب', crashed: true, crashAt: round.crashAt, multiplier: round.crashAt });
         }
         const payout = Math.floor(round.bet * multiplier * 100) / 100;
         wallet.credit(session.email, payout);
