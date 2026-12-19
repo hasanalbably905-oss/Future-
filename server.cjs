@@ -100,6 +100,7 @@ function normalizeEmail(value) {
 
 // ---------- الجلسات ----------
 const crashRounds = new Map();
+const minesRounds = new Map();
 
 async function createSession(email) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -520,6 +521,83 @@ const server = http.createServer(async (req, res) => {
         const payout = Math.floor(bet * multiplier * 100) / 100;
         if (payout > 0) await db.credit(session.email, payout);
         return sendJson(res, 200, { drawn, hits, multiplier, payout, balance: await db.getBalance(session.email) });
+      }
+
+
+      case 'POST /api/games/mines/start': {
+        if (!session) return sendJson(res, 401, { error: 'Sign in first.' });
+        const body = await readJson(req);
+        const bet = Number(body.bet), mineCount = Number(body.mineCount);
+        if (!Number.isFinite(bet) || bet < 0.10 || bet > 100000 || Math.round(bet * 100) !== bet * 100) return sendJson(res, 400, { error: 'Enter a valid bet.' });
+        if (!Number.isInteger(mineCount) || mineCount < 1 || mineCount > 24) return sendJson(res, 400, { error: 'Choose 1–24 mines.' });
+        if (minesRounds.has(session.email)) return sendJson(res, 409, { error: 'Finish your active Mines round first.' });
+        if (!await db.debit(session.email, bet)) return sendJson(res, 400, { error: 'Insufficient demo balance.' });
+        const positions = new Set();
+        while (positions.size < mineCount) positions.add(crypto.randomInt(25));
+        const round = { bet, mineCount, positions, revealed: new Set(), startedAt: Date.now() };
+        minesRounds.set(session.email, round);
+        return sendJson(res, 200, { safeCount: 25 - mineCount, balance: await db.getBalance(session.email) });
+      }
+      case 'POST /api/games/mines/reveal': {
+        if (!session) return sendJson(res, 401, { error: 'Sign in first.' });
+        const body = await readJson(req), index = Number(body.index), round = minesRounds.get(session.email);
+        if (!round) return sendJson(res, 404, { error: 'No active Mines round.' });
+        if (!Number.isInteger(index) || index < 0 || index > 24 || round.revealed.has(index)) return sendJson(res, 400, { error: 'Invalid tile.' });
+        if (round.positions.has(index)) {
+          minesRounds.delete(session.email);
+          return sendJson(res, 200, { mine: true, index, balance: await db.getBalance(session.email) });
+        }
+        round.revealed.add(index);
+        const safe = round.revealed.size;
+        let probability = 1;
+        for (let i = 0; i < safe; i++) probability *= (25 - round.mineCount - i) / (25 - i);
+        const multiplier = Math.floor((0.99 / probability) * 100) / 100;
+        return sendJson(res, 200, { mine: false, index, safe, multiplier, cashout: Math.floor(round.bet * multiplier * 100) / 100 });
+      }
+      case 'POST /api/games/mines/cashout': {
+        if (!session) return sendJson(res, 401, { error: 'Sign in first.' });
+        const round = minesRounds.get(session.email);
+        if (!round || round.revealed.size < 1) return sendJson(res, 400, { error: 'Reveal at least one safe tile first.' });
+        let probability = 1;
+        for (let i = 0; i < round.revealed.size; i++) probability *= (25 - round.mineCount - i) / (25 - i);
+        const multiplier = Math.floor((0.99 / probability) * 100) / 100;
+        const payout = Math.floor(round.bet * multiplier * 100) / 100;
+        await db.credit(session.email, payout);
+        minesRounds.delete(session.email);
+        return sendJson(res, 200, { payout, multiplier, balance: await db.getBalance(session.email) });
+      }
+      case 'POST /api/games/plinko/play': {
+        if (!session) return sendJson(res, 401, { error: 'Sign in first.' });
+        const body = await readJson(req), bet = Number(body.bet), rows = Number(body.rows), risk = String(body.risk || 'medium');
+        if (!Number.isFinite(bet) || bet < 0.10 || bet > 100000 || Math.round(bet * 100) !== bet * 100) return sendJson(res, 400, { error: 'Enter a valid bet.' });
+        if (![8, 12, 16].includes(rows) || !['low','medium','high'].includes(risk)) return sendJson(res, 400, { error: 'Invalid Plinko settings.' });
+        if (!await db.debit(session.email, bet)) return sendJson(res, 400, { error: 'Insufficient demo balance.' });
+        let slot = 0;
+        for (let i = 0; i < rows; i++) if (crypto.randomInt(2) === 1) slot++;
+        const p = Array.from({length: rows + 1}, (_,k) => {
+          let c = 1; for (let j=1;j<=k;j++) c = c * (rows-j+1) / j;
+          return c / Math.pow(2, rows);
+        });
+        const riskPower = risk === 'low' ? 0.52 : risk === 'medium' ? 0.78 : 1.04;
+        const raw = Math.pow(0.97 / p[slot], riskPower);
+        const expected = p.reduce((sum, probability) => sum + probability * Math.pow(0.97 / probability, riskPower), 0);
+        const multiplier = Math.max(0, Math.floor((raw * (0.97 / expected)) * 100) / 100);
+        const payout = Math.floor(bet * multiplier * 100) / 100;
+        if (payout > 0) await db.credit(session.email, payout);
+        return sendJson(res, 200, { slot, rows, risk, multiplier, payout, balance: await db.getBalance(session.email) });
+      }
+      case 'POST /api/games/slide/play': {
+        if (!session) return sendJson(res, 401, { error: 'Sign in first.' });
+        const body = await readJson(req), bet = Number(body.bet), target = Number(body.target);
+        if (!Number.isFinite(bet) || bet < 0.10 || bet > 100000 || Math.round(bet * 100) !== bet * 100) return sendJson(res, 400, { error: 'Enter a valid bet.' });
+        if (!Number.isFinite(target) || target < 1.01 || target > 100000 || Math.round(target * 100) !== target * 100) return sendJson(res, 400, { error: 'Target must be between 1.01x and 100,000x.' });
+        if (!await db.debit(session.email, bet)) return sendJson(res, 400, { error: 'Insufficient demo balance.' });
+        const random = crypto.randomBytes(4).readUInt32BE(0) / 0x100000000;
+        const result = Math.max(1, Math.min(100000, Math.floor((1 / ((1 - random) * 1.02)) * 100) / 100));
+        const won = result >= target;
+        const payout = won ? Math.floor(bet * target * 100) / 100 : 0;
+        if (payout > 0) await db.credit(session.email, payout);
+        return sendJson(res, 200, { result, target, won, payout, balance: await db.getBalance(session.email) });
       }
 
       case 'POST /api/register': {
