@@ -341,6 +341,8 @@ const server = http.createServer(async (req, res) => {
         users[record.email] = { ...hashed, createdAt: users[record.email]?.createdAt || new Date().toISOString(), passwordUpdatedAt: new Date().toISOString() };
         saveUsers();
         resetTokens.delete(tokenHash);
+        for (const [otherHash, other] of resetTokens) if (other.email === record.email) resetTokens.delete(otherHash);
+        for (const [sessionToken, active] of sessions) if (active.email === record.email) sessions.delete(sessionToken);
         return sendJson(res, 200, { ok: true });
       }
       case 'GET /':
