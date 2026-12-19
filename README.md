@@ -37,3 +37,17 @@ The email/password account flow works without third-party credentials. Optional 
 - `RESEND_API_KEY` and `EMAIL_FROM`: enable password-reset emails through Resend. `EMAIL_FROM` must be a sender/domain verified in Resend.
 
 Google sign-in accepts verified Google email addresses. Password-reset links expire after 30 minutes and can be used once. If these variables are absent, the corresponding controls are hidden or disabled. All balances remain fictional demo credits with no cash value.
+
+## PostgreSQL database
+
+Future now supports PostgreSQL for persistent accounts, login sessions, password-reset tokens, demo balances, and contact messages.
+
+1. Create a PostgreSQL database with a provider such as Neon.
+2. Copy its PostgreSQL connection string.
+3. In Render, open the `future-site` service → **Environment** and add:
+   - `DATABASE_URL` = your PostgreSQL connection string
+4. Save the environment variable and redeploy.
+
+On startup, Future creates its tables automatically. Existing `data/users.json` accounts and `data/demo-wallets.json` demo balances are imported into PostgreSQL without overwriting rows already in the database. Session cookies are stored as SHA-256 hashes, and password hashes remain protected with scrypt.
+
+If `DATABASE_URL` is not configured, the app falls back to local JSON files for development only. Render's temporary filesystem is not durable, so configure PostgreSQL before relying on account persistence in production. Do not put the connection string in GitHub or frontend code; keep it only in Render environment variables.
