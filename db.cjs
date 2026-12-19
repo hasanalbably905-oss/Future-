@@ -15,6 +15,23 @@ function saveFallback() {
 }
 try { fallback = { ...fallback, ...JSON.parse(fs.readFileSync(FALLBACK_FILE, 'utf8')) }; } catch { saveFallback(); }
 
+function readLegacyJson(file) {
+  try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8')); }
+  catch { return {}; }
+}
+function importLegacyFallback() {
+  const oldUsers = readLegacyJson('users.json');
+  const oldWallets = readLegacyJson('demo-wallets.json');
+  for (const [email, record] of Object.entries(oldUsers)) {
+    if (!fallback.users[email] && record && record.hash && record.salt) fallback.users[email] = record;
+  }
+  for (const [email, balance] of Object.entries(oldWallets)) {
+    if (!Object.hasOwn(fallback.wallets, email)) fallback.wallets[email] = Number(balance) || 0;
+  }
+  saveFallback();
+}
+if (!process.env.DATABASE_URL) importLegacyFallback();
+
 const hasDatabase = Boolean(process.env.DATABASE_URL);
 let pool = null;
 const tokenHash = (token) => crypto.createHash('sha256').update(token).digest('hex');
@@ -27,6 +44,17 @@ async function init() {
   const { Pool } = require('pg');
   pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
   await pool.query("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), provider TEXT NOT NULL DEFAULT 'email', password_updated_at TIMESTAMPTZ); CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS sessions_email_idx ON sessions(email); CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at); CREATE TABLE IF NOT EXISTS password_reset_tokens (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL); CREATE TABLE IF NOT EXISTS demo_wallets (email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE, balance NUMERIC(14,2) NOT NULL DEFAULT 1000 CHECK (balance >= 0)); CREATE TABLE IF NOT EXISTS contact_messages (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, name TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());");
+  // Import existing JSON accounts and demo balances once; ON CONFLICT keeps this safe on every restart.
+  const oldUsers = readLegacyJson('users.json');
+  for (const [email, record] of Object.entries(oldUsers)) {
+    if (record && record.hash && record.salt) {
+      await pool.query('INSERT INTO users(email,password_hash,salt,created_at,provider) VALUES($1,$2,$3,$4,$5) ON CONFLICT(email) DO NOTHING', [email, record.hash, record.salt, record.createdAt || new Date().toISOString(), record.provider || 'email']);
+    }
+  }
+  const oldWallets = readLegacyJson('demo-wallets.json');
+  for (const [email, balance] of Object.entries(oldWallets)) {
+    await pool.query('INSERT INTO demo_wallets(email,balance) SELECT $1,$2 WHERE EXISTS (SELECT 1 FROM users WHERE email=$1) ON CONFLICT(email) DO NOTHING', [email, Number(balance) || 0]);
+  }
   console.log('[DB] PostgreSQL connected; schema ready.');
 }
 async function getUser(email) {
