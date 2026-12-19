@@ -18,6 +18,12 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // خلف Nginx أو ما �
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_ATTEMPTS = 10;
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
+const EMAIL_FROM = process.env.EMAIL_FROM || '';
+const resetTokens = new Map();
+const oauthStates = new Map();
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
@@ -61,6 +67,28 @@ const DUMMY_RECORD = {
   salt: crypto.randomBytes(16).toString('hex'),
   hash: crypto.randomBytes(64).toString('hex'),
 };
+
+function publicBaseUrl(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || (COOKIE_SECURE ? 'https' : 'http')).split(',')[0].trim();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  if (!host || !/^[a-z0-9.:[\]-]+$/i.test(host)) throw httpError(400, 'تعذر تحديد عنوان الموقع');
+  return `${proto}://${host}`;
+}
+
+async function sendResetEmail(email, link) {
+  if (!RESEND_API_KEY || !EMAIL_FROM) return false;
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      from: EMAIL_FROM,
+      to: [email],
+      subject: 'Reset your Future password',
+      html: `<div style="font-family:Arial,sans-serif;background:#100d19;color:#f7f2ff;padding:32px;border-radius:16px"><h2>Reset your Future password</h2><p>Use the button below to choose a new password. This link expires in 30 minutes.</p><p><a href="${link}" style="display:inline-block;padding:13px 20px;background:#b89aff;color:#160d25;text-decoration:none;border-radius:8px;font-weight:bold">Reset password</a></p><p>If you did not request this, ignore this email.</p></div>`
+    })
+  });
+  return response.ok;
+}
 
 function normalizeEmail(value) {
   if (typeof value !== 'string') return null;
@@ -111,6 +139,8 @@ setInterval(() => {
   const now = Date.now();
   for (const [token, s] of sessions) if (s.expires < now) sessions.delete(token);
   for (const [ip, a] of attempts) if (a.reset < now) attempts.delete(ip);
+  for (const [token, r] of resetTokens) if (r.expires < now) resetTokens.delete(token);
+  for (const [state, r] of oauthStates) if (r.expires < now) oauthStates.delete(state);
 }, 60 * 60 * 1000).unref();
 
 // ---------- الحد من المحاولات ----------
@@ -226,6 +256,93 @@ const server = http.createServer(async (req, res) => {
     }
 
     switch (`${req.method} ${url.pathname}`) {
+      case 'GET /api/auth/config':
+        return sendJson(res, 200, {
+          googleEnabled: Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET),
+          emailEnabled: Boolean(RESEND_API_KEY && EMAIL_FROM)
+        });
+
+      case 'GET /api/auth/google': {
+        if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) return sendJson(res, 503, { error: 'Google sign-in is not configured.' });
+        const state = crypto.randomBytes(24).toString('hex');
+        oauthStates.set(state, { expires: Date.now() + 10 * 60 * 1000 });
+        const redirectUri = publicBaseUrl(req) + '/api/auth/google/callback';
+        const query = new URLSearchParams({
+          client_id: GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code',
+          scope: 'openid email profile', state, prompt: 'select_account'
+        });
+        res.writeHead(302, { ...SECURITY_HEADERS, Location: 'https://accounts.google.com/o/oauth2/v2/auth?' + query.toString(), 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+
+      case 'GET /api/auth/google/callback': {
+        const state = url.searchParams.get('state');
+        const stateRecord = state && oauthStates.get(state);
+        if (!stateRecord || stateRecord.expires < Date.now()) return sendJson(res, 400, { error: 'Google sign-in session expired. Please try again.' });
+        oauthStates.delete(state);
+        const code = url.searchParams.get('code');
+        if (!code) return sendJson(res, 400, { error: 'Google sign-in was cancelled.' });
+        const redirectUri = publicBaseUrl(req) + '/api/auth/google/callback';
+        const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+          method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ code, client_id: GOOGLE_CLIENT_ID, client_secret: GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri, grant_type: 'authorization_code' })
+        });
+        const tokenData = await tokenResponse.json().catch(() => ({}));
+        if (!tokenResponse.ok || !tokenData.access_token) return sendJson(res, 401, { error: 'Google could not verify this sign-in.' });
+        const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', { headers: { authorization: 'Bearer ' + tokenData.access_token } });
+        const profile = await profileResponse.json().catch(() => ({}));
+        const email = normalizeEmail(profile.email);
+        if (!email || profile.verified_email !== true) return sendJson(res, 403, { error: 'A verified Google email is required.' });
+        if (!users[email]) {
+          if (!ALLOW_REGISTRATION) return sendJson(res, 403, { error: 'New accounts are currently disabled.' });
+          users[email] = { ...(await hashPassword(crypto.randomBytes(32).toString('hex'))), createdAt: new Date().toISOString(), provider: 'google' };
+          saveUsers();
+        }
+        const token = createSession(email);
+        res.writeHead(302, { ...SECURITY_HEADERS, Location: '/', 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000), 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+
+      case 'POST /api/password/forgot': {
+        if (!RESEND_API_KEY || !EMAIL_FROM) return sendJson(res, 503, { error: 'Password reset email is not configured yet.' });
+        if (tooManyAttempts(clientIp(req))) return sendJson(res, 429, { error: 'Too many attempts. Try again later.' });
+        const body = await readJson(req);
+        const email = normalizeEmail(body.email);
+        if (!email) return sendJson(res, 400, { error: 'Enter a valid email address.' });
+        // Always return the same response to avoid revealing registered accounts.
+        if (users[email]) {
+          const rawToken = crypto.randomBytes(32).toString('hex');
+          const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+          resetTokens.set(tokenHash, { email, expires: Date.now() + 30 * 60 * 1000 });
+          const link = publicBaseUrl(req) + '/?reset=' + encodeURIComponent(rawToken);
+          try {
+            const sent = await sendResetEmail(email, link);
+            if (!sent) { resetTokens.delete(tokenHash); return sendJson(res, 502, { error: 'Could not send the reset email. Please try again later.' }); }
+          } catch {
+            resetTokens.delete(tokenHash);
+            return sendJson(res, 502, { error: 'Could not send the reset email. Please try again later.' });
+          }
+        }
+        return sendJson(res, 200, { ok: true, message: 'If that email is registered, a reset link has been sent.' });
+      }
+
+      case 'POST /api/password/reset': {
+        const body = await readJson(req);
+        const rawToken = typeof body.token === 'string' ? body.token : '';
+        const password = body.password;
+        if (typeof password !== 'string' || password.length < 8 || password.length > 128) return sendJson(res, 400, { error: 'Password must be 8–128 characters.' });
+        const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+        const record = resetTokens.get(tokenHash);
+        if (!record || record.expires < Date.now()) {
+          resetTokens.delete(tokenHash);
+          return sendJson(res, 400, { error: 'This reset link is invalid or expired.' });
+        }
+        const hashed = await hashPassword(password);
+        users[record.email] = { ...hashed, createdAt: users[record.email]?.createdAt || new Date().toISOString(), passwordUpdatedAt: new Date().toISOString() };
+        saveUsers();
+        resetTokens.delete(tokenHash);
+        return sendJson(res, 200, { ok: true });
+      }
       case 'GET /':
         return session
           ? sendFile(res, 'app.html', 'text/html; charset=utf-8')
