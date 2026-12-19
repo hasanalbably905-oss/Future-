@@ -10,6 +10,11 @@
   let message = '';
   let busy = false;
   let mobileMenu = false;
+  let googleEnabled = false;
+  let emailEnabled = false;
+  let resetToken = '';
+  let resetPassword = '';
+  let resetConfirm = '';
 
   const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   async function refreshAccount() {
@@ -26,10 +31,57 @@
     authOpen = false;
     return true;
   }
+  async function loadAuthConfig() {
+    try {
+      const response = await fetch('/api/auth/config');
+      const config = await response.json();
+      googleEnabled = !!config.googleEnabled;
+      emailEnabled = !!config.emailEnabled;
+    } catch {}
+  }
   function openAuth(mode = 'login') {
     authMode = mode;
     message = '';
     authOpen = true;
+  }
+  async function submitForgot(event) {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    message = '';
+    try {
+      const response = await fetch('/api/password/forgot', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { message = data.error || 'Could not send the reset email.'; return; }
+      message = data.message || 'If that email is registered, a reset link has been sent.';
+    } catch { message = 'Could not connect. Please try again.'; }
+    finally { busy = false; }
+  }
+  async function submitReset(event) {
+    event.preventDefault();
+    if (busy) return;
+    if (resetPassword.length < 8 || resetPassword.length > 128) { message = 'Password must be 8–128 characters.'; return; }
+    if (resetPassword !== resetConfirm) { message = 'Passwords do not match.'; return; }
+    busy = true;
+    message = '';
+    try {
+      const response = await fetch('/api/password/reset', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: resetToken, password: resetPassword })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { message = data.error || 'This reset link is invalid or expired.'; return; }
+      authMode = 'login';
+      password = '';
+      resetToken = '';
+      resetPassword = '';
+      resetConfirm = '';
+      message = 'Password updated. Please sign in.';
+    } catch { message = 'Could not connect. Please try again.'; }
+    finally { busy = false; }
   }
   async function submitAuth(event) {
     event.preventDefault();
@@ -56,6 +108,15 @@
     openAuth('login');
   }
   onMount(() => {
+    loadAuthConfig();
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('reset');
+    if (token) {
+      resetToken = token;
+      authMode = 'reset';
+      authOpen = true;
+      window.history.replaceState({}, '', window.location.pathname);
+    }
     refreshAccount().catch(() => {});
     const timer = setTimeout(() => { if (!signedIn) openAuth('login'); }, 2000);
     return () => clearTimeout(timer);
@@ -140,21 +201,52 @@
 
 {#if authOpen}
   <div class="auth-backdrop" role="presentation" onclick={(e) => { if (e.target === e.currentTarget && signedIn) authOpen = false; }}>
-    <dialog open class="auth-card" aria-modal="true" aria-labelledby="auth-title">
-      <div class="auth-top"><a class="logo" href="/">FUTURE<span>.</span></a><span class="secure-label">● SECURE ACCESS</span></div>
+    <dialog open class="auth-card auth-card-modern" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-top"><a class="logo" href="/">FUTURE<span>.</span></a><span class="secure-label"><i></i> SECURE ACCESS</span></div>
       <div class="auth-mark">F<span>.</span></div>
-      <div class="overline centered">WELCOME TO THE ARCADE</div>
-      <h2 id="auth-title">{authMode === 'login' ? 'Welcome back.' : 'Create your account.'}</h2>
-      <p class="auth-desc">{authMode === 'login' ? 'Sign in to continue your Future experience.' : 'Join Future and explore the arcade.'}</p>
-      <form onsubmit={submitAuth}>
-        <label for="email">EMAIL ADDRESS</label>
-        <input id="email" type="email" bind:value={email} placeholder="you@example.com" autocomplete="username" required/>
-        <label for="password">PASSWORD</label>
-        <input id="password" type="password" bind:value={password} placeholder="At least 8 characters" minlength="8" maxlength="128" autocomplete={authMode === 'login' ? 'current-password' : 'new-password'} required/>
-        {#if message}<p class="auth-error">{message}</p>{/if}
-        <button class="primary-btn auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT…' : authMode === 'login' ? 'SIGN IN' : 'CREATE ACCOUNT'} <span>→</span></button>
-      </form>
-      <div class="auth-switch">{authMode === 'login' ? 'New to Future?' : 'Already have an account?'} <button onclick={() => { authMode = authMode === 'login' ? 'register' : 'login'; message = ''; }}>{authMode === 'login' ? 'Create account' : 'Sign in'}</button></div>
+      <div class="overline centered">YOUR NEXT SESSION STARTS HERE</div>
+      <h2 id="auth-title">{authMode === 'login' ? 'Welcome back.' : authMode === 'register' ? 'Create your account.' : authMode === 'forgot' ? 'Reset your password.' : 'Choose a new password.'}</h2>
+      <p class="auth-desc">{authMode === 'login' ? 'Sign in to pick up where you left off.' : authMode === 'register' ? 'Create an account and enter the Future arcade.' : authMode === 'forgot' ? 'We’ll email you a secure password reset link.' : 'Your new password must be at least 8 characters.'}</p>
+      {#if authMode === 'login' || authMode === 'register'}
+        {#if googleEnabled}
+          <button class="google-auth" type="button" onclick={() => window.location.assign('/api/auth/google')}><span class="google-g">G</span> Continue with Google</button>
+          <div class="auth-divider"><span></span> OR CONTINUE WITH EMAIL <span></span></div>
+        {/if}
+        <div class="auth-tabs">
+          <button class:active={authMode === 'login'} onclick={() => { authMode = 'login'; message = ''; }}>LOG IN</button>
+          <button class:active={authMode === 'register'} onclick={() => { authMode = 'register'; message = ''; }}>SIGN UP</button>
+        </div>
+        <form onsubmit={submitAuth}>
+          <label for="email">EMAIL ADDRESS</label>
+          <input id="email" type="email" bind:value={email} placeholder="you@example.com" autocomplete="username" required/>
+          <label for="password">PASSWORD</label>
+          <input id="password" type="password" bind:value={password} placeholder="At least 8 characters" minlength="8" maxlength="128" autocomplete={authMode === 'login' ? 'current-password' : 'new-password'} required/>
+          {#if authMode === 'login'}<button class="forgot-link" type="button" onclick={() => { authMode = 'forgot'; message = ''; }}>Forgot password?</button>{/if}
+          {#if message}<p class="auth-error">{message}</p>{/if}
+          <button class="primary-btn auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT…' : authMode === 'login' ? 'LOG IN' : 'CREATE ACCOUNT'} <span>→</span></button>
+        </form>
+      {:else if authMode === 'forgot'}
+        <form onsubmit={submitForgot}>
+          <label for="email">EMAIL ADDRESS</label>
+          <input id="email" type="email" bind:value={email} placeholder="you@example.com" autocomplete="email" required/>
+          {#if message}<p class:auth-success={message.startsWith('If that email')} class="auth-error">{message}</p>{/if}
+          <button class="primary-btn auth-submit" disabled={busy || !emailEnabled}>{busy ? 'SENDING…' : 'SEND RESET LINK'} <span>→</span></button>
+          {#if !emailEnabled}<p class="auth-hint">Password reset email is not configured yet. The site owner must add the email service settings.</p>{/if}
+        </form>
+        <div class="auth-switch"><button onclick={() => { authMode = 'login'; message = ''; }}>← Back to log in</button></div>
+      {:else}
+        <form onsubmit={submitReset}>
+          <label for="new-password">NEW PASSWORD</label>
+          <input id="new-password" type="password" bind:value={resetPassword} placeholder="At least 8 characters" minlength="8" maxlength="128" autocomplete="new-password" required/>
+          <label for="confirm-password">CONFIRM PASSWORD</label>
+          <input id="confirm-password" type="password" bind:value={resetConfirm} placeholder="Enter it again" minlength="8" maxlength="128" autocomplete="new-password" required/>
+          {#if message}<p class="auth-error">{message}</p>{/if}
+          <button class="primary-btn auth-submit" disabled={busy}>{busy ? 'UPDATING…' : 'UPDATE PASSWORD'} <span>→</span></button>
+        </form>
+      {/if}
+      {#if authMode === 'login' || authMode === 'register'}
+        <div class="auth-switch">{authMode === 'login' ? 'New to Future?' : 'Already have an account?'} <button onclick={() => { authMode = authMode === 'login' ? 'register' : 'login'; message = ''; }}>{authMode === 'login' ? 'Create account' : 'Log in'}</button></div>
+      {/if}
       <div class="auth-disclaimer">DEMO CREDITS ONLY · NO DEPOSITS OR WITHDRAWALS</div>
     </dialog>
   </div>
