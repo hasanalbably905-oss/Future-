@@ -1,0 +1,39 @@
+name: Extract ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP into repository root
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found in repository root."
+            exit 1
+          fi
+
+          mkdir -p /tmp/future-site-extract
+          unzip -o "$ZIP_FILE" -d /tmp/future-site-extract
+
+          if [ -d /tmp/future-site-extract/future-site ]; then
+            cp -a /tmp/future-site-extract/future-site/. .
+          else
+            cp -a /tmp/future-site-extract/. .
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract ZIP files into repository root"
+            git push
+          fi
