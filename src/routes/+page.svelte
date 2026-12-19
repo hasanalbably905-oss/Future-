@@ -162,10 +162,10 @@
 
     <section class="welcome">
       <div class="welcome-copy">
-        <div class="overline"><span class="green-dot"></span> A DIFFERENT KIND OF ARCADE</div>
-        <h1>Beyond the ordinary.<br/><em>Enter Future.</em></h1>
-        <p>Your next favourite game is one move away.</p>
-        <a class="primary-btn explore-btn" href="#games">Discover games <span>→</span></a>
+        <div class="overline"><span class="green-dot"></span> THE NEXT LEVEL OF PLAY</div>
+        <h1>Enter the world<br/><em>of Future.</em></h1>
+        <p>A fresh arcade experience. Discover your next favourite game and play with complimentary credits.</p>
+        <a class="primary-btn explore-btn" href="#games">Explore games <span>→</span></a>
       </div>
       <div class="welcome-art" aria-label="Decorative arcade artwork">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -179,7 +179,7 @@
 
     <section class="games-section" id="games">
       <div class="section-top">
-        <div><div class="overline">CHOOSE YOUR NEXT MOVE</div><h2>Explore games<span>.</span></h2></div>
+        <div><div class="overline">PICK YOUR EXPERIENCE</div><h2>Explore games<span>.</span></h2></div>
         <a class="view-all" href="#games">VIEW ALL <span>↗</span></a>
       </div>
       <div class="filter-row"><span class="filter active">All games <b>02</b></span><span class="filter">Arcade</span><span class="filter">Numbers</span><span class="filter">Featured</span></div>
