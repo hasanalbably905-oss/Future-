@@ -34,6 +34,6 @@ This build is demo-credit-only. Credits have no cash value and there are no real
 
 ## Hosting
 
-For Render, set Root Directory to `future-site` if deploying from a repository where this folder is nested. Build Command: `npm install` (or leave empty); Start Command: `npm start`. The server listens on `0.0.0.0` and uses the platform-provided `PORT`. Enable HTTPS and set `COOKIE_SECURE=1` in production.
+For Render, leave Root Directory empty because `server.js` and `package.json` are in the repository root. Build Command: `npm install` (or leave empty); Start Command: `npm start`. The server listens on `0.0.0.0` and uses the platform-provided `PORT`. Enable HTTPS and set `COOKIE_SECURE=1` in production.
 
 Environment variables: `PORT`, `HOST`, `ALLOW_REGISTRATION` (`0` disables new registrations), `COOKIE_SECURE` (`1` behind HTTPS), and `TRUST_PROXY` (`1` only when correctly behind a trusted proxy).
