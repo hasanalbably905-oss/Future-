@@ -24,9 +24,31 @@
     const r=await fetch('/api/games/crash/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bet:amount})});
     const d=await r.json();
     if(!r.ok){status=d.error||'Could not start.';statusType='error';return;}
-    roundId=d.roundId;startedAt=d.startedAt;balance=d.balance;multiplier=1;payout=0;running=true;status='IN FLIGHT · Cash out before the crash.';
+    roundId=d.roundId;startedAt=d.startedAt;balance=d.balance;multiplier=1;payout=0;running=true;crashed=false;status='IN FLIGHT · Cash out before the crash.';statusType='';
     clearInterval(tick);
-    tick=setInterval(()=>{multiplier=Math.exp((Date.now()-startedAt)/1000*.115);},45);
+    let checkingStatus=false;
+    tick=setInterval(async()=>{
+      if(!running || checkingStatus)return;
+      checkingStatus=true;
+      try{
+        const check=await fetch('/api/games/crash/status',{cache:'no-store'});
+        if(check.ok){
+          const state=await check.json();
+          multiplier=Number(state.multiplier)||multiplier;
+          if(state.crashed){
+            multiplier=Number(state.multiplier)||multiplier;
+            running=false;
+            crashed=true;
+            clearInterval(tick);
+            balance=Number(state.balance);
+            status='CRASHED · You lost this demo bet.';
+            statusType='error';
+          }
+        }
+      }catch(error){
+        console.error('Crash status check failed',error);
+      }finally{checkingStatus=false;}
+    },100);
   }
   async function cashout(){
     if(!running)return;
