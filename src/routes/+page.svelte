@@ -202,6 +202,14 @@
 {#if authOpen}
   <div class="auth-backdrop" role="presentation" onclick={(e) => { if (e.target === e.currentTarget && signedIn) authOpen = false; }}>
     <dialog open class="auth-card auth-card-modern" aria-modal="true" aria-labelledby="auth-title">
+      <section class="auth-visual" aria-label="Future arcade">
+        <div class="visual-orbit visual-orbit-a"></div><div class="visual-orbit visual-orbit-b"></div>
+        <div class="visual-brand">FUTURE<span>.</span></div>
+        <div class="visual-center"><div class="visual-emblem">F<span>.</span></div><div class="visual-kicker">THE ARCADE EXPERIENCE</div><h2>Make your<br/>next move.</h2><p>One account. A whole new world of play.</p></div>
+        <div class="visual-bottom"><span class="visual-live"></span><div><b>DEMO PLAY, YOUR WAY</b><small>Explore games with free demo credits</small></div></div>
+        <div class="visual-decoration">FUTURE / 2026</div>
+      </section>
+      <section class="auth-content">
       <div class="auth-top"><a class="logo" href="/">FUTURE<span>.</span></a><span class="secure-label"><i></i> SECURE ACCESS</span></div>
       <div class="auth-mark">F<span>.</span></div>
       <div class="overline centered">YOUR NEXT SESSION STARTS HERE</div>
@@ -248,6 +256,7 @@
         <div class="auth-switch">{authMode === 'login' ? 'New to Future?' : 'Already have an account?'} <button onclick={() => { authMode = authMode === 'login' ? 'register' : 'login'; message = ''; }}>{authMode === 'login' ? 'Create account' : 'Log in'}</button></div>
       {/if}
       <div class="auth-disclaimer">DEMO CREDITS ONLY · NO DEPOSITS OR WITHDRAWALS</div>
+      </section>
     </dialog>
   </div>
 {/if}
