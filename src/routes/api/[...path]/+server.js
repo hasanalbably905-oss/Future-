@@ -5,6 +5,8 @@ async function proxy({ request, params }) {
   const cookie = request.headers.get('cookie');
   if (contentType) headers.set('content-type', contentType);
   if (cookie) headers.set('cookie', cookie);
+  headers.set('x-forwarded-host', request.headers.get('x-forwarded-host') || request.headers.get('host') || '');
+  headers.set('x-forwarded-proto', request.headers.get('x-forwarded-proto') || new URL(request.url).protocol.replace(':', ''));
   // The legacy API checks same-origin POST requests; this internal origin matches its host.
   headers.set('origin', API);
   const method = request.method.toUpperCase();
