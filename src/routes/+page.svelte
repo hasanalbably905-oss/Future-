@@ -6,7 +6,7 @@
   let email = '';
   let password = '';
   let currentEmail = 'GUEST';
-  let balance = 1000;
+  let balance = 0;
   let message = '';
   let busy = false;
   let mobileMenu = false;
@@ -104,7 +104,7 @@
     await fetch('/api/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
     signedIn = false;
     currentEmail = 'GUEST';
-    balance = 1000;
+    balance = 0;
     openAuth('login');
   }
   onMount(() => {
@@ -154,7 +154,7 @@
           <div class="account-chip"><span class="avatar">{currentEmail.slice(0,1).toUpperCase()}</span><span class="account-email">{currentEmail}</span></div>
           <button class="outline-btn" onclick={logout}>Log out</button>
         {:else}
-          <div class="wallet-chip guest-wallet"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>$1,000.00</b></div></div>
+          <div class="wallet-chip guest-wallet"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>$0.00</b></div></div>
           <button class="primary-btn small-btn" onclick={() => openAuth('login')}>Sign in <span>↗</span></button>
         {/if}
       </div>
