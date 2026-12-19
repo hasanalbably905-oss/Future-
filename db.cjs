@@ -1,0 +1,107 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const DATA_DIR = path.join(__dirname, 'data');
+const FALLBACK_FILE = path.join(DATA_DIR, 'fallback-db.json');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+let fallback = { users: {}, sessions: {}, resetTokens: {}, wallets: {}, contacts: [] };
+function saveFallback() {
+  const tmp = FALLBACK_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(fallback), { mode: 0o600 });
+  fs.renameSync(tmp, FALLBACK_FILE);
+}
+try { fallback = { ...fallback, ...JSON.parse(fs.readFileSync(FALLBACK_FILE, 'utf8')) }; } catch { saveFallback(); }
+
+const hasDatabase = Boolean(process.env.DATABASE_URL);
+let pool = null;
+const tokenHash = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+async function init() {
+  if (!hasDatabase) {
+    console.warn('[DB] DATABASE_URL missing; using local JSON fallback. Add PostgreSQL DATABASE_URL for persistent production storage.');
+    return;
+  }
+  const { Pool } = require('pg');
+  pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
+  await pool.query("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), provider TEXT NOT NULL DEFAULT 'email', password_updated_at TIMESTAMPTZ); CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS sessions_email_idx ON sessions(email); CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at); CREATE TABLE IF NOT EXISTS password_reset_tokens (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL); CREATE TABLE IF NOT EXISTS demo_wallets (email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE, balance NUMERIC(14,2) NOT NULL DEFAULT 1000 CHECK (balance >= 0)); CREATE TABLE IF NOT EXISTS contact_messages (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, name TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());");
+  console.log('[DB] PostgreSQL connected; schema ready.');
+}
+async function getUser(email) {
+  if (!pool) return fallback.users[email] || null;
+  const { rows } = await pool.query('SELECT email, password_hash AS hash, salt, created_at AS "createdAt", provider, password_updated_at AS "passwordUpdatedAt" FROM users WHERE email=$1', [email]);
+  return rows[0] || null;
+}
+async function createUser(email, record) {
+  const d = { hash: record.hash, salt: record.salt, createdAt: record.createdAt || new Date().toISOString(), provider: record.provider || 'email' };
+  if (!pool) { if (fallback.users[email]) return false; fallback.users[email] = d; saveFallback(); return true; }
+  const r = await pool.query('INSERT INTO users(email,password_hash,salt,created_at,provider) VALUES($1,$2,$3,$4,$5) ON CONFLICT(email) DO NOTHING', [email,d.hash,d.salt,d.createdAt,d.provider]);
+  return r.rowCount === 1;
+}
+async function updatePassword(email, record) {
+  const now = new Date().toISOString();
+  if (!pool) { if (!fallback.users[email]) return false; fallback.users[email] = {...fallback.users[email],hash:record.hash,salt:record.salt,passwordUpdatedAt:now}; saveFallback(); return true; }
+  const r = await pool.query('UPDATE users SET password_hash=$2,salt=$3,password_updated_at=$4 WHERE email=$1',[email,record.hash,record.salt,now]); return r.rowCount === 1;
+}
+async function createSession(token,email,expires) {
+  if (!pool) { fallback.sessions[tokenHash(token)]={email,expires}; saveFallback(); return; }
+  await pool.query('INSERT INTO sessions(token_hash,email,expires_at) VALUES($1,$2,$3)',[tokenHash(token),email,new Date(expires)]);
+}
+async function getSession(token) {
+  if (!pool) { const r=fallback.sessions[tokenHash(token)]; if(!r||r.expires<Date.now()) return null; return r; }
+  const {rows}=await pool.query('SELECT email,expires_at AS expires FROM sessions WHERE token_hash=$1 AND expires_at>NOW()',[tokenHash(token)]);
+  return rows[0]?{email:rows[0].email,expires:new Date(rows[0].expires).getTime()}:null;
+}
+async function deleteSession(token) {
+  if(!token)return;
+  if(!pool){delete fallback.sessions[tokenHash(token)];saveFallback();return;}
+  await pool.query('DELETE FROM sessions WHERE token_hash=$1',[tokenHash(token)]);
+}
+async function deleteSessionsByEmail(email) {
+  if(!pool){for(const [k,v] of Object.entries(fallback.sessions))if(v.email===email)delete fallback.sessions[k];saveFallback();return;}
+  await pool.query('DELETE FROM sessions WHERE email=$1',[email]);
+}
+async function createResetToken(hash,email,expires) {
+  if(!pool){fallback.resetTokens[hash]={email,expires};saveFallback();return;}
+  await pool.query('INSERT INTO password_reset_tokens(token_hash,email,expires_at) VALUES($1,$2,$3) ON CONFLICT(token_hash) DO UPDATE SET email=EXCLUDED.email,expires_at=EXCLUDED.expires_at',[hash,email,new Date(expires)]);
+}
+async function getResetToken(hash) {
+  if(!pool)return fallback.resetTokens[hash]||null;
+  const {rows}=await pool.query('SELECT email,expires_at AS expires FROM password_reset_tokens WHERE token_hash=$1 AND expires_at>NOW()',[hash]);
+  return rows[0]?{email:rows[0].email,expires:new Date(rows[0].expires).getTime()}:null;
+}
+async function deleteResetToken(hash) {
+  if(!pool){delete fallback.resetTokens[hash];saveFallback();return;}
+  await pool.query('DELETE FROM password_reset_tokens WHERE token_hash=$1',[hash]);
+}
+async function deleteResetTokensByEmail(email) {
+  if(!pool){for(const [k,v] of Object.entries(fallback.resetTokens))if(v.email===email)delete fallback.resetTokens[k];saveFallback();return;}
+  await pool.query('DELETE FROM password_reset_tokens WHERE email=$1',[email]);
+}
+async function getBalance(email) {
+  if(!pool){if(!Object.hasOwn(fallback.wallets,email)){fallback.wallets[email]=1000;saveFallback();}return Number(fallback.wallets[email])||0;}
+  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,1000) ON CONFLICT(email) DO NOTHING',[email]);
+  const {rows}=await pool.query('SELECT balance FROM demo_wallets WHERE email=$1',[email]);return Number(rows[0].balance);
+}
+async function debit(email,amount) {
+  if(!pool){const b=await getBalance(email);if(!Number.isFinite(amount)||amount<=0||b+1e-9<amount)return false;fallback.wallets[email]=Math.round((b-amount)*100)/100;saveFallback();return true;}
+  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,1000) ON CONFLICT(email) DO NOTHING',[email]);
+  const r=await pool.query('UPDATE demo_wallets SET balance=balance-$2 WHERE email=$1 AND balance >= $2',[email,amount]);return r.rowCount===1;
+}
+async function credit(email,amount) {
+  if(!Number.isFinite(amount)||amount<=0)throw new Error('Invalid demo credit amount');
+  if(!pool){const b=await getBalance(email);fallback.wallets[email]=Math.round((b+amount)*100)/100;saveFallback();return fallback.wallets[email];}
+  await pool.query('INSERT INTO demo_wallets(email,balance) VALUES($1,1000) ON CONFLICT(email) DO NOTHING',[email]);
+  const {rows}=await pool.query('UPDATE demo_wallets SET balance=balance+$2 WHERE email=$1 RETURNING balance',[email,amount]);return Number(rows[0].balance);
+}
+async function addContact(email,name,message) {
+  if(!pool){fallback.contacts.push({email,name,message,at:new Date().toISOString()});saveFallback();return;}
+  await pool.query('INSERT INTO contact_messages(email,name,message) VALUES($1,$2,$3)',[email,name,message]);
+}
+async function cleanup() {
+  if(!pool){const n=Date.now();for(const [k,v] of Object.entries(fallback.sessions))if(v.expires<n)delete fallback.sessions[k];for(const [k,v] of Object.entries(fallback.resetTokens))if(v.expires<n)delete fallback.resetTokens[k];saveFallback();return;}
+  await pool.query('DELETE FROM sessions WHERE expires_at<NOW()');await pool.query('DELETE FROM password_reset_tokens WHERE expires_at<NOW()');
+}
+module.exports={init,getUser,createUser,updatePassword,createSession,getSession,deleteSession,deleteSessionsByEmail,createResetToken,getResetToken,deleteResetToken,deleteResetTokensByEmail,getBalance,debit,credit,addContact,cleanup};
