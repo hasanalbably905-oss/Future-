@@ -3,7 +3,7 @@ import {onMount} from 'svelte';
 let bet=1,rows=12,risk='medium',balance=0,busy=false,slot=-1,multiplier=0,payout=0,status='Set your bet, risk and rows, then drop the ball.',dropping=false;
 const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 $: probabilities=Array.from({length:rows+1},(_,k)=>{let c=1;for(let j=1;j<=k;j++)c=c*(rows-j+1)/j;return c/Math.pow(2,rows)});
-$: power=risk==='low'?.52:risk==='medium'?.78:1.04;
+$: power=risk === 'low' ? 0.52 : risk === 'medium' ? 0.78 : 1.04;
 $: expected=probabilities.reduce((s,p)=>s+p*Math.pow(.97/p,power),0);
 $: multipliers=probabilities.map(p=>Math.max(0,Math.floor(Math.pow(.97/p,power)*(.97/expected)*100)/100));
 async function load(){const r=await fetch('/api/wallet');if(r.ok)balance=(await r.json()).balance;}
