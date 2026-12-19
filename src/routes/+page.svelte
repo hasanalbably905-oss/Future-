@@ -28,7 +28,7 @@
       balance = wallet.balance;
     }
     signedIn = true;
-    authOpen = false;
+    if (authMode !== 'reset') authOpen = false;
     return true;
   }
   async function loadAuthConfig() {
