@@ -349,9 +349,11 @@ const server = http.createServer(async (req, res) => {
         if (!session) return sendFile(res, 'login.html', 'text/html; charset=utf-8');
         return sendFile(res, 'keno.html', 'text/html; charset=utf-8');
 
-      case 'GET /api/me':
+      case 'GET /api/me': {
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
-        const account = await db.getUser(session.email);\n        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email' });
+        const account = await db.getUser(session.email);
+        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email' });
+      }
 
       case 'GET /api/wallet': {
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
