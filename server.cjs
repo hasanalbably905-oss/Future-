@@ -335,17 +335,18 @@ const server = http.createServer(async (req, res) => {
         for (let i = pool.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
         const drawn = pool.slice(0, 10).sort((a, b) => a - b);
         const hits = picks.filter(n => drawn.includes(n)).length;
+        // Low-risk demo paytable: lower, steadier multipliers.
         const paytable = {
-          1: [0, 3],
-          2: [0, 0, 8],
-          3: [0, 0, 2, 25],
-          4: [0, 0, 1, 5, 60],
-          5: [0, 0, 0, 2, 15, 100],
-          6: [0, 0, 1, 3, 10, 40, 250],
-          7: [0, 0, 0, 2, 5, 20, 80, 500],
-          8: [0, 0, 0, 1, 4, 12, 40, 150, 1000],
-          9: [0, 0, 0, 1, 3, 8, 25, 80, 300, 1500],
-          10: [0, 0, 0, 0, 2, 5, 15, 50, 150, 500, 2500]
+          1: [0, 1.5],
+          2: [0, 0, 3],
+          3: [0, 0, 1, 5],
+          4: [0, 0, 0.5, 2, 8],
+          5: [0, 0, 0.5, 1.5, 5, 15],
+          6: [0, 0, 0.5, 1.2, 3, 8, 20],
+          7: [0, 0, 0.3, 1, 2.5, 6, 15, 30],
+          8: [0, 0, 0.3, 0.8, 2, 5, 10, 22, 45],
+          9: [0, 0, 0.2, 0.7, 1.5, 4, 8, 16, 35, 65],
+          10: [0, 0, 0.2, 0.5, 1.2, 3, 6, 12, 25, 50, 90]
         };
         const multiplier = paytable[picks.length][hits] || 0;
         const payout = Math.floor(bet * multiplier * 100) / 100;
