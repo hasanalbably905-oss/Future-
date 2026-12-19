@@ -269,7 +269,7 @@ const server = http.createServer(async (req, res) => {
         const redirectUri = publicBaseUrl(req) + '/api/auth/google/callback';
         const query = new URLSearchParams({
           client_id: GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code',
-          scope: 'openid email profile', state, prompt: 'select_account'
+          scope: 'openid email profile', state, prompt: 'select_account consent'
         });
         res.writeHead(302, { ...SECURITY_HEADERS, Location: 'https://accounts.google.com/o/oauth2/v2/auth?' + query.toString(), 'Set-Cookie': `oauth_state=${state}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${COOKIE_SECURE ? '; Secure' : ''}`, 'Cache-Control': 'no-store' });
         return res.end();
