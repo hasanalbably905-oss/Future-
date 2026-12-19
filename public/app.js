@@ -102,7 +102,8 @@
   });
 
   $('balance-pill').hidden = true;
-  refreshAccount().then((ok) => {
-    if (!ok) setTimeout(() => { if (!signedIn) { setMode('login'); showAuth(); } }, 2000);
-  }).catch(() => setTimeout(() => { if (!signedIn) showAuth(); }, 2000));
+  setTimeout(() => {
+    if (!signedIn) { setMode('login'); showAuth(); }
+  }, 2000);
+  refreshAccount().catch(() => {});
 })();
