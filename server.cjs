@@ -271,14 +271,14 @@ const server = http.createServer(async (req, res) => {
           client_id: GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code',
           scope: 'openid email profile', state, prompt: 'select_account'
         });
-        res.writeHead(302, { ...SECURITY_HEADERS, Location: 'https://accounts.google.com/o/oauth2/v2/auth?' + query.toString(), 'Cache-Control': 'no-store' });
+        res.writeHead(302, { ...SECURITY_HEADERS, Location: 'https://accounts.google.com/o/oauth2/v2/auth?' + query.toString(), 'Set-Cookie': `oauth_state=${state}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${COOKIE_SECURE ? '; Secure' : ''}`, 'Cache-Control': 'no-store' });
         return res.end();
       }
 
       case 'GET /api/auth/google/callback': {
         const state = url.searchParams.get('state');
         const stateRecord = state && oauthStates.get(state);
-        if (!stateRecord || stateRecord.expires < Date.now()) return sendJson(res, 400, { error: 'Google sign-in session expired. Please try again.' });
+        if (!stateRecord || stateRecord.expires < Date.now() || parseCookies(req).oauth_state !== state) return sendJson(res, 400, { error: 'Google sign-in session expired. Please try again.' });
         oauthStates.delete(state);
         const code = url.searchParams.get('code');
         if (!code) return sendJson(res, 400, { error: 'Google sign-in was cancelled.' });
@@ -299,7 +299,7 @@ const server = http.createServer(async (req, res) => {
           saveUsers();
         }
         const token = createSession(email);
-        res.writeHead(302, { ...SECURITY_HEADERS, Location: '/', 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000), 'Cache-Control': 'no-store' });
+        res.writeHead(302, { ...SECURITY_HEADERS, Location: '/', 'Set-Cookie': [sessionCookie(token, SESSION_TTL_MS / 1000), `oauth_state=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${COOKIE_SECURE ? '; Secure' : ''}`], 'Cache-Control': 'no-store' });
         return res.end();
       }
 
