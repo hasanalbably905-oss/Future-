@@ -366,9 +366,9 @@ const server = http.createServer(async (req, res) => {
         const multiplier = Math.exp(elapsed * 0.115);
         if (multiplier >= round.crashAt) {
           crashRounds.delete(session.email);
-          return sendJson(res, 200, { crashed: true, multiplier: round.crashAt, balance: wallet.getBalance(session.email) });
+          return sendJson(res, 200, { crashed: true, multiplier: round.crashAt, balance: await db.getBalance(session.email) });
         }
-        return sendJson(res, 200, { crashed: false, multiplier, balance: wallet.getBalance(session.email) });
+        return sendJson(res, 200, { crashed: false, multiplier, balance: await db.getBalance(session.email) });
       }
 
       case 'POST /api/games/crash/start': {
@@ -390,7 +390,7 @@ const server = http.createServer(async (req, res) => {
         const roundId = crypto.randomBytes(16).toString('hex');
         const startedAt = Date.now();
         crashRounds.set(session.email, { roundId, bet, crashAt, startedAt });
-        return sendJson(res, 200, { roundId, startedAt, balance: wallet.getBalance(session.email) });
+        return sendJson(res, 200, { roundId, startedAt, balance: await db.getBalance(session.email) });
       }
 
       case 'POST /api/games/crash/cashout': {
@@ -407,7 +407,7 @@ const server = http.createServer(async (req, res) => {
         const payout = Math.floor(round.bet * multiplier * 100) / 100;
         await db.credit(session.email, payout);
         crashRounds.delete(session.email);
-        return sendJson(res, 200, { multiplier, payout, balance: wallet.getBalance(session.email) });
+        return sendJson(res, 200, { multiplier, payout, balance: await db.getBalance(session.email) });
       }
 
       case 'POST /api/games/keno/play': {
@@ -421,7 +421,7 @@ const server = http.createServer(async (req, res) => {
         if (!Array.isArray(picks) || picks.length < 1 || picks.length > 10 || picks.some(n => !Number.isInteger(n) || n < 1 || n > 40) || new Set(picks).size !== picks.length) {
           return sendJson(res, 400, { error: 'اختر من رقم واحد إلى 10 أرقام مختلفة بين 1 و40' });
         }
-        if (!wallet.debit(session.email, bet)) return sendJson(res, 400, { error: 'رصيدك التجريبي غير كافٍ' });
+        if (!await db.debit(session.email, bet)) return sendJson(res, 400, { error: 'رصيدك التجريبي غير كافٍ' });
         const pool = Array.from({ length: 40 }, (_, i) => i + 1);
         for (let i = pool.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
         const drawn = pool.slice(0, 10).sort((a, b) => a - b);
@@ -441,8 +441,8 @@ const server = http.createServer(async (req, res) => {
         };
         const multiplier = paytable[picks.length][hits] || 0;
         const payout = Math.floor(bet * multiplier * 100) / 100;
-        if (payout > 0) wallet.credit(session.email, payout);
-        return sendJson(res, 200, { drawn, hits, multiplier, payout, balance: wallet.getBalance(session.email) });
+        if (payout > 0) await db.credit(session.email, payout);
+        return sendJson(res, 200, { drawn, hits, multiplier, payout, balance: await db.getBalance(session.email) });
       }
 
       case 'POST /api/register': {
