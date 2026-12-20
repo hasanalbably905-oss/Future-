@@ -52,7 +52,7 @@
 <svelte:head><title>Settings — Future</title><meta name="description" content="Manage your Future account settings."/></svelte:head>
 <div class="settings-shell">
   <aside class="settings-side">
-    <a class="brand" href="/">FUTURE<span>.</span></a>
+    <a class="brand" href="/">FUTURE</a>
     <div class="side-caption">ACCOUNT CENTER</div>
     <a class="back-link" href="/">← Back to lobby</a>
     <div class="side-caption section-caption">YOUR SETTINGS</div>
@@ -116,7 +116,7 @@
       </section>
       <aside class="settings-aside"><div class="aside-card"><div class="aside-orb">F<span>.</span></div><b>YOUR FUTURE ACCOUNT</b><p>One place to manage your details, preferences and account security.</p><div class="aside-line"></div><small>FUTURE · ACCOUNT CENTER</small></div></aside>
     </div>
-    <footer class="settings-footer"><span>FUTURE<span>.</span></span><span>ACCOUNT SETTINGS</span></footer>
+    <footer class="settings-footer"><span>FUTURE</span><span>ACCOUNT SETTINGS</span></footer>
   </main>
 </div>
 
