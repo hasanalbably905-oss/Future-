@@ -432,14 +432,24 @@ const server = http.createServer(async (req, res) => {
       case 'GET /api/me': {
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
         const account = await db.getUser(session.email);
-        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email', isVip: isVip(session.email), isAdmin: isVip(session.email) });
+        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email', displayName: account?.displayName || '', isVip: isVip(session.email), isAdmin: isVip(session.email) });
+      }
+
+      case 'POST /api/account/profile': {
+        if (!session) return sendJson(res, 401, { error: 'Please sign in first.' });
+        const body = await readJson(req);
+        const displayName = cleanText(body.displayName, 32).replace(/\s+/g, ' ');
+        if (!displayName || displayName.length < 2) return sendJson(res, 400, { error: 'Display name must be 2–32 characters.' });
+        const updated = await db.updateProfile(session.email, displayName);
+        if (!updated) return sendJson(res, 404, { error: 'Account not found. Please sign in again.' });
+        return sendJson(res, 200, { ok: true, displayName });
       }
 
       case 'GET /api/account/summary': {
         if (!session) return sendJson(res, 401, { error: 'Please sign in first.' });
         const account = await db.getUser(session.email);
         const history = (await db.adminListTransactions()).filter(tx => tx.email === session.email).slice(0, 50);
-        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email', isVip: isVip(session.email), isAdmin: isVip(session.email), balance: await db.getBalance(session.email), transactions: history });
+        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email', displayName: account?.displayName || '', isVip: isVip(session.email), isAdmin: isVip(session.email), balance: await db.getBalance(session.email), transactions: history });
       }
 
       case 'GET /api/wallet': {
