@@ -208,24 +208,24 @@
       <div class="filter-row"><span class="filter active">All games <b>05</b></span><span class="filter">Arcade</span><span class="filter">Numbers</span><span class="filter">Featured</span></div>
       <div class="game-grid" id="popular">
         <a class="game-card crash-card" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image crash-image"><img src="/images/crash.png" alt="Crash game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback crash-fallback"><span class="rocket">↗</span><div class="trail"></div></div><span class="image-tag">FEATURED</span><span class="game-number">01</span></div>
+          <div class="game-image crash-image"><img src="/images/crash.svg" alt="Crash game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback crash-fallback"><span class="rocket">↗</span><div class="trail"></div></div><span class="image-tag">FEATURED</span><span class="game-number">01</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · MULTIPLIER</div><h3>Crash</h3><p>Watch the multiplier rise. Choose your moment.</p></div><span class="play-circle">↗</span></div>
         </a>
         <a class="game-card keno-card" href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image keno-image"><img src="/images/keno.png" alt="Keno game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback keno-fallback"><div class="number-art"><i>07</i><i>12</i><i>24</i><i>31</i><i>38</i></div></div><span class="image-tag purple-tag">NUMBER GAME</span><span class="game-number">02</span></div>
+          <div class="game-image keno-image"><img src="/images/keno.svg" alt="Keno game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback keno-fallback"><div class="number-art"><i>07</i><i>12</i><i>24</i><i>31</i><i>38</i></div></div><span class="image-tag purple-tag">NUMBER GAME</span><span class="game-number">02</span></div>
           <div class="game-info"><div><div class="game-category">NUMBERS · DRAW</div><h3>Keno</h3><p>Pick your numbers and see what the draw brings.</p></div><span class="play-circle">↗</span></div>
         </a>
 
         <a class="game-card" href={signedIn ? '/games/mines' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image" style="background:linear-gradient(145deg,#123d39,#0b2027)"><div class="image-fallback"><div class="number-art"><i>✦</i><i>◇</i><i>✹</i><i>◇</i><i>✦</i></div></div><span class="image-tag">STRATEGY</span><span class="game-number">03</span></div>
+          <div class="game-image"><img src="/images/mines.svg" alt="Mines game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">STRATEGY</span><span class="game-number">03</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · GRID</div><h3>Mines</h3><p>Find safe tiles and cash out before a mine.</p></div><span class="play-circle">↗</span></div>
         </a>
         <a class="game-card" href={signedIn ? '/games/plinko' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image" style="background:linear-gradient(145deg,#49371a,#1b2027)"><div class="image-fallback"><div class="number-art"><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i></div></div><span class="image-tag">BALL DROP</span><span class="game-number">04</span></div>
+          <div class="game-image"><img src="/images/plinko.svg" alt="Plinko game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">BALL DROP</span><span class="game-number">04</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · MULTIPLIER</div><h3>Plinko</h3><p>Drop the ball and land on a multiplier.</p></div><span class="play-circle">↗</span></div>
         </a>
         <a class="game-card" href={signedIn ? '/games/slide' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image" style="background:linear-gradient(145deg,#143e58,#101d2b)"><div class="image-fallback"><div class="number-art"><i>1.5x</i><i>2x</i><i>5x</i><i>10x</i><i>25x</i></div></div><span class="image-tag">MULTIPLIER</span><span class="game-number">05</span></div>
+          <div class="game-image"><img src="/images/slide.svg" alt="Slide game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">MULTIPLIER</span><span class="game-number">05</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · TARGET</div><h3>Slide</h3><p>Choose a target and try to beat the result.</p></div><span class="play-circle">↗</span></div>
         </a>
       </div>
