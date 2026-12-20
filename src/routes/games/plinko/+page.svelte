@@ -41,7 +41,7 @@ async function drop(){
 onMount(load);
 </script>
 <svelte:head><title>Plinko — Future</title><meta name="theme-color" content="#07131d"/></svelte:head>
-<main class="game"><header><a href="/" class="logo">FUTURE<span>.</span></a><div class="balance"><small>DEMO BALANCE</small><b>{money(balance)}</b></div><a href="/">← Lobby</a></header><div class="heading"><div><small>FUTURE ORIGINALS / BALL DROP</small><h1>Plinko<span>.</span></h1><p>Drop the ball through the pegs and land on a multiplier.</p></div><span class="tag">RNG BALL DROP</span></div>
+<main class="game"><header><a href="/" class="logo">FUTURE</a><div class="balance"><small>DEMO BALANCE</small><b>{money(balance)}</b></div><a href="/">← Lobby</a></header><div class="heading"><div><small>FUTURE ORIGINALS / BALL DROP</small><h1>Plinko<span>.</span></h1><p>Drop the ball through the pegs and land on a multiplier.</p></div><span class="tag">RNG BALL DROP</span></div>
 <div class="layout"><section class="board"><div class="boardtop"><span>RISK: <b>{risk.toUpperCase()}</b></span><span>ROWS: <b>{rows}</b></span></div><div class="pyramid">
 <svg class="plinko-field" viewBox="0 0 600 430" role="img" aria-label="Interactive Plinko board with ball bouncing between pegs">
 {#each pegRows as row,r}
