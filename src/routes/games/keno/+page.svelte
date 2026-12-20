@@ -55,7 +55,7 @@
 <svelte:head><title>Keno — Future</title><meta name="theme-color" content="#0c0815"/></svelte:head>
 <div class="game-page keno-page">
   <header class="game-top"><a class="logo" href="/">FUTURE</a><div class="game-top-right"><div class="game-balance"><small>DEMO WALLET</small><b>{money(balance)}</b></div><a class="back-link" href="/">← Lobby</a></div></header>
-  <div class="game-title"><div><div class="eyebrow">FUTURE ARCADE / NUMBER DRAW</div><h1>Keno<span>.</span></h1></div><span class="demo-badge">✦ 40 NUMBER GRID</span></div>
+  <div class="game-title"><div><div class="eyebrow">FUTURE ARCADE / NUMBER DRAW</div><h1>Keno<span>.</span></h1></div><span class="demo-badge"><span class="ai-mark">AI</span> 40 NUMBER GRID</span></div>
   <div class="keno-layout">
     <section class="keno-board-wrap">
       <div class="board-heading"><div><span class="board-kicker">YOUR LUCKY GRID</span><h2>Pick your squares<span>.</span></h2><p>Select 1–10 numbers. Watch the draw reveal each square.</p></div><div class="selected-counter"><strong>{picks.length}<small>/10</small></strong><span>SELECTED</span></div></div>
@@ -75,7 +75,7 @@
       <label for="bet">YOUR BET <span>USD ($)</span></label>
       <div class="money-input"><span>$</span><input id="bet" type="number" min="0.10" max="100000" step="0.01" bind:value={bet} disabled={busy}/></div>
       <div class="bet-shortcuts"><button disabled={busy} onclick={()=>bet=1}>$1</button><button disabled={busy} onclick={()=>bet=5}>$5</button><button disabled={busy} onclick={()=>bet=10}>$10</button><button disabled={busy} onclick={()=>bet=Math.min(100000,Number(bet)*2)}>2×</button></div>
-      <div class="pick-actions"><button class="quick-pick" disabled={busy} onclick={quickPick}>✦ QUICK PICK</button><button class="clear-btn" disabled={busy} onclick={clearPicks}>CLEAR</button></div>
+      <div class="pick-actions"><button class="quick-pick" disabled={busy} onclick={quickPick}><span class="ai-mark">AI</span> QUICK PICK</button><button class="clear-btn" disabled={busy} onclick={clearPicks}>CLEAR</button></div>
       <div class="control-stat"><span>Numbers selected</span><b>{picks.length} / 10</b></div>
       <button class="play-btn" disabled={busy||!picks.length} onclick={play}>{busy?'DRAWING NUMBERS…':'PLAY KENO'} <span>↗</span></button>
       <div class="result-panel"><div><small>MATCHES</small><strong>{drawn.length?hits:'—'}</strong></div><div><small>DEMO PAYOUT</small><strong>{money(payout)}</strong></div></div>
