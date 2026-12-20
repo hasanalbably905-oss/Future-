@@ -484,7 +484,7 @@ const server = http.createServer(async (req, res) => {
         crashRounds.delete(session.email);
         if (!await db.debit(session.email, bet)) return sendJson(res, 400, { error: 'رصيدك التجريبي غير كافٍ' });
         // Server-side crash point; the browser never chooses or controls this value.
-        const r = Math.random();
+        const r = crypto.randomInt(1, 1000000) / 1000000;
         const crashAt = Math.max(1.01, Math.min(30, 1 / (1 - r)));
         const roundId = crypto.randomBytes(16).toString('hex');
         const startedAt = Date.now();
