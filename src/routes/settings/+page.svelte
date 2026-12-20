@@ -78,8 +78,8 @@
           <div class="settings-card"><h3>Profile information</h3><p class="card-help">Your registered account information.</p>
             <div class="detail-row"><div><small>EMAIL ADDRESS</small><b>{email}</b></div><span class="status-tag">On file</span></div>
             <div class="detail-row"><div><small>MEMBER SINCE</small><b>{joined}</b></div></div>
-            <div class="detail-row"><div><small>ACCOUNT TYPE</small><b>{isVip?'Future VIP':'Future Player'}</b></div><span class="status-tag">{isVip?'✦ VIP':'Active'}</span></div>
-            {#if isVip}<div class="vip-note">✦ VIP membership is active. Your private member area and administrator tools are enabled.</div>{/if}
+            <div class="detail-row"><div><small>ACCOUNT TYPE</small><b>{isVip?'Future VIP':'Future Player'}</b></div><span class="status-tag">{isVip?'<span class="ai-mark">AI</span> VIP':'Active'}</span></div>
+            {#if isVip}<div class="vip-note"><span class="ai-mark">AI</span> VIP membership is active. Your private member area and administrator tools are enabled.</div>{/if}
             <a class="account-link" href="/account">Open account dashboard ↗</a>
           </div>
         {:else if active==='preferences'}
