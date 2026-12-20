@@ -45,7 +45,7 @@
 
 <svelte:head><title>Admin — Future</title><meta name="robots" content="noindex, nofollow" /></svelte:head>
 <main class="admin-shell">
-  <header class="top"><a href="/" class="brand">FUTURE<span>.</span></a><span class="secure">PRIVATE ADMIN AREA</span></header>
+  <header class="top"><a href="/" class="brand">FUTURE</a><span class="secure">PRIVATE ADMIN AREA</span></header>
   {#if checking}
     <section class="login-panel"><div class="spinner"></div><p>Checking secure session…</p></section>
   {:else if !authenticated}
@@ -63,7 +63,7 @@
   {:else}
     <div class="layout">
       <aside class="sidebar">
-        <div class="side-brand">FUTURE<span>.</span><small>CONTROL CENTER</small></div>
+        <div class="side-brand">FUTURE<small>CONTROL CENTER</small></div>
         <button class:active={section==='overview'} onclick={() => section='overview'}>◈ Overview</button>
         <button class:active={section==='users'} onclick={() => section='users'}>♙ Players</button>
         <button class:active={section==='wallet'} onclick={() => section='wallet'}>＄ Wallet control</button>
@@ -103,7 +103,7 @@
       </section>
     </div>
   {/if}
-  <footer>FUTURE<span>.</span> <small>SECURE CONTROL INTERFACE</small></footer>
+  <footer>FUTURE <small>SECURE CONTROL INTERFACE</small></footer>
 </main>
 
 <style>
