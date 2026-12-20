@@ -321,3 +321,39 @@ body{background:radial-gradient(ellipse at 76% -5%,#123d6c88 0,transparent 40%),
 @media(max-width:760px){.universe-hero{grid-template-columns:1fr;min-height:0;padding:38px 24px 20px;gap:0}.universe-copy h1{font-size:clamp(48px,12vw,72px);margin:22px 0 17px}.universe-copy>p{font-size:13px;max-width:440px;margin-bottom:22px}.universe-copy .explore-btn{min-height:55px;min-width:180px}.universe-proof{margin-top:23px}.universe-art{min-height:340px;margin-top:2px}.universe-core{width:178px;height:178px}.universe-core span{font-size:116px}.universe-art .float-top{top:7%;right:0}.universe-art .float-bottom{bottom:5%;left:0}.universe-art .float-card{scale:.78}.universe-wordmark{font-size:17px}.universe-ring{width:105%}}
 @media(max-width:420px){.universe-hero{padding:30px 18px 14px}.universe-copy h1{font-size:46px}.universe-art{min-height:285px}.universe-core{width:150px;height:150px}.universe-core span{font-size:98px}.universe-art .float-card{scale:.68}.universe-art .float-bottom{left:-14px}.universe-art .float-top{right:-14px}}
 @media(prefers-reduced-motion:reduce){.universe-core,.universe-ring,.universe-art .float-card,.universe-stars i{animation:none!important}}
+
+
+/* FUTURE UI/UX SYSTEM — unified navigation, surfaces, controls and accessibility */
+:root{--future-bg:#06111e;--future-surface:#0b1b2b;--future-surface-2:#10263a;--future-border:#1d3d58;--future-blue:#70c7ff;--future-blue-2:#258fe0;--future-text:#edf7ff;--future-muted:#8fa9bd;--green:#70c7ff;--green2:#258fe0;--purple:#86cfff;color-scheme:dark}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{background-color:var(--future-bg);color:var(--future-text)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #79caff!important;outline-offset:3px!important}
+:where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(button,a){transition:background-color .2s,border-color .2s,color .2s,transform .2s,box-shadow .2s}
+::selection{background:#4eb5f366;color:#fff}
+.main-area{max-width:none;width:calc(100% - 238px);padding-left:clamp(20px,3vw,48px);padding-right:clamp(20px,3vw,48px)}
+.topbar{position:sticky;top:0;z-index:15;background:#06111eeF;backdrop-filter:blur(16px)}
+.sidebar{background:linear-gradient(180deg,#091727,#071321);border-color:#18344d}
+.side-link{border-radius:11px}
+.side-link.active{background:linear-gradient(100deg,#123653,#0d2438);box-shadow:inset 2px 0 #70c7ff}
+.games-section{scroll-margin-top:100px}
+.game-card,.game-ad,.vip-lounge,.settings-card,.panel,.stat-card{box-shadow:0 14px 40px #0003}
+.game-card:focus-within,.game-ad:hover{border-color:#65bfff;box-shadow:0 15px 38px #0005,0 0 24px #249ee522}
+.primary-btn,.save-btn,.account-link,.play-btn,.cash-btn,.primary{transition:transform .2s,filter .2s,box-shadow .2s}
+.primary-btn:hover,.save-btn:hover,.play-btn:hover:not(:disabled),.primary:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 10px 26px #218edc35}
+input,select,textarea{accent-color:#69c5ff}
+@media(max-width:760px){
+ .main-area{margin-left:0;width:100%;padding:0 16px}
+ .sidebar{transform:translateX(-105%);transition:transform .28s ease;box-shadow:20px 0 60px #0008}
+ .sidebar.mobile-open{transform:translateX(0)}
+ .mobile-menu{display:block;width:40px;height:40px;border:1px solid #234763;border-radius:10px;background:#0d2235;color:#c8eaff}
+ .topbar{height:72px;gap:10px}
+ .crumb{font-size:8px;letter-spacing:1px}
+ .top-right{gap:7px}
+ .wallet-chip{padding:6px 8px}
+ .account-email{display:none}
+ .topbar .outline-btn{padding:8px}
+ .universe-hero{border-radius:14px}
+ .game-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
