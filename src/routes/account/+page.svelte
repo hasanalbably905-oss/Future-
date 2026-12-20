@@ -36,13 +36,13 @@
   </header>
   <section class="account-hero">
     <div><div class="eyebrow">FUTURE / ACCOUNT CENTER</div><h1>My account<span>.</span></h1><p>Your profile, wallet and account activity in one place.</p></div>
-    {#if data?.isVip}<div class="vip-seal"><span>✦</span><div><b>VIP MEMBER</b><small>EXCLUSIVE ACCESS ENABLED</small></div></div>{:else}<div class="member-seal">FUTURE PLAYER</div>{/if}
+    {#if data?.isVip}<div class="vip-seal"><span><span class="ai-mark">AI</span></span><div><b>VIP MEMBER</b><small>EXCLUSIVE ACCESS ENABLED</small></div></div>{:else}<div class="member-seal">FUTURE PLAYER</div>{/if}
   </section>
   {#if loading}<div class="panel loading">Loading your account…</div>{:else if error}<div class="panel error">{error}</div>{:else if data}
     <section class="profile-card panel">
       <div class="avatar">{data.email.slice(0,1).toUpperCase()}</div>
       <div class="identity"><b>{data.displayName || data.email}</b><small>{data.email} · Member since {date(data.createdAt)} · {data.provider || 'email'} account</small></div>
-      {#if data.isVip}<span class="vip-tag">✦ VIP VERIFIED</span>{:else}<span class="standard-tag">STANDARD</span>{/if}
+      {#if data.isVip}<span class="vip-tag"><span class="ai-mark">AI</span> VIP VERIFIED</span>{:else}<span class="standard-tag">STANDARD</span>{/if}
     </section>
     <section class="profile-editor panel"><div><div class="eyebrow">PROFILE DETAILS</div><h2>Personalize your profile<span>.</span></h2><p>Choose the display name shown on your account. Your sign-in email will not change.</p></div><form onsubmit={saveProfile}><label for="display-name">DISPLAY NAME</label><input id="display-name" bind:value={displayName} minlength="2" maxlength="32" placeholder="Your display name" required/><button disabled={savingProfile}>{savingProfile ? 'SAVING…' : 'SAVE PROFILE'} <span>→</span></button>{#if profileNotice}<small class:success={profileNotice==='Profile updated successfully.'} class="profile-notice">{profileNotice}</small>{/if}</form></section>
     <section class="stat-grid">
@@ -51,7 +51,7 @@
       <article class="stat-card"><small>WALLET ADJUSTMENTS</small><strong>{data.transactions?.length || 0}</strong><span>Recent admin wallet operations</span></article>
     </section>
     {#if data.isVip}
-      <section class="vip-panel panel"><div class="vip-icon">✦</div><div><div class="eyebrow">EXCLUSIVE MEMBER BENEFITS</div><h2>Welcome to Future VIP.</h2><p>Your account includes the VIP badge, access to the private member area and full administrator control tools.</p></div><a href="/admin">OPEN CONTROL CENTER ↗</a></section>
+      <section class="vip-panel panel"><div class="vip-icon"><span class="ai-mark">AI</span></div><div><div class="eyebrow">EXCLUSIVE MEMBER BENEFITS</div><h2>Welcome to Future VIP.</h2><p>Your account includes the VIP badge, access to the private member area and full administrator control tools.</p></div><a href="/admin">OPEN CONTROL CENTER ↗</a></section>
     {/if}
     <section class="activity panel">
       <div class="section-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h2>Wallet history<span>.</span></h2></div><a href="/settings">Account settings ↗</a></div>
