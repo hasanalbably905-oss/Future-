@@ -62,7 +62,7 @@
 <svelte:head><title>Crash — Future</title><meta name="theme-color" content="#0c0815"/></svelte:head>
 <div class="game-page crash-page">
   <header class="game-top"><a class="logo" href="/">FUTURE</a><div class="game-top-right"><div class="game-balance"><small>DEMO WALLET</small><b>{money(balance)}</b></div><a class="back-link" href="/">← Lobby</a></div></header>
-  <div class="game-title"><div><div class="eyebrow">FUTURE ARCADE / LIVE FLIGHT</div><h1>Crash<span>.</span></h1></div><span class="demo-badge"><span class="ai-mark">AI</span> DEMO ROUND</span></div>
+  <div class="game-title"><div><div class="eyebrow">FUTURE ARCADE / LIVE FLIGHT</div><h1>Crash<span>.</span></h1></div><span class="demo-badge"> DEMO ROUND</span></div>
   <div class="crash-layout">
     <section class:crashed class="crash-board">
       <div class="flight-status"><i class:active={running}></i>{crashed?'FLIGHT CRASHED':running?'FLIGHT IN PROGRESS':'READY FOR TAKEOFF'}</div>
