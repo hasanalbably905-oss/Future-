@@ -14,7 +14,7 @@
   let mobileMenu = false;
   let gameSearch = '';
   let gameCategory = 'All';
-  const gameMatches = (name, category) => (!gameSearch || name.toLowerCase().includes(gameSearch.toLowerCase())) && (gameCategory === 'All' || category === gameCategory || gameCategory === 'Originals');
+  const gameMatches = (name, category) => { const queryMatch = !gameSearch || name.toLowerCase().includes(gameSearch.toLowerCase()); const categoryMatch = gameCategory === 'All' || gameCategory === 'Originals' || (gameCategory === 'Popular' && ['Crash', 'Keno'].includes(name)) || category === gameCategory; return queryMatch && categoryMatch; };
   let googleEnabled = false;
   let emailEnabled = false;
   let resetToken = '';
@@ -222,7 +222,7 @@
           <div class="game-image crash-image"><img src="/images/crash.svg" alt="Crash game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback crash-fallback"><span class="rocket">↗</span><div class="trail"></div></div><span class="image-tag">FEATURED</span><span class="game-number">01</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · MULTIPLIER</div><h3>Crash</h3><p>Watch the multiplier rise. Choose your moment.</p></div><span class="play-circle">↗</span></div>
         </a>
-        <a class="game-card keno-card" class:hidden={!gameMatches('Keno', 'NUMBERS')} href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+        <a class="game-card keno-card" class:hidden={!gameMatches('Keno', 'Numbers')} href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
           <div class="game-image keno-image"><img src="/images/keno.svg" alt="Keno game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback keno-fallback"><div class="number-art"><i>07</i><i>12</i><i>24</i><i>31</i><i>38</i></div></div><span class="image-tag purple-tag">NUMBER GAME</span><span class="game-number">02</span></div>
           <div class="game-info"><div><div class="game-category">NUMBERS · DRAW</div><h3>Keno</h3><p>Pick your numbers and see what the draw brings.</p></div><span class="play-circle">↗</span></div>
         </a>
