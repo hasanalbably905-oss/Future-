@@ -523,3 +523,10 @@ a.wallet-chip{display:flex;align-items:center;gap:9px;color:inherit;text-decorat
 @media(max-width:900px){.topbar-left{gap:12px}.lobby-search{width:min(220px,25vw)}.account-chip{padding:5px}.account-chevron{display:none}}
 @media(max-width:760px){.topbar{gap:8px}.topbar-left{gap:8px}.lobby-search{width:clamp(105px,34vw,180px);height:35px}.top-right{gap:6px}.wallet-chevron{display:none}.account-chip{display:none}.topbar .outline-btn{font-size:9px}.lobby-search input{font-size:10px}}
 @media(max-width:420px){.topbar-left .crumb{display:none}.lobby-search{width:clamp(120px,39vw,170px)}.wallet-chip{padding:5px 6px!important}.wallet-chip small{font-size:6px}.wallet-chip b{font-size:10px}}
+
+
+/* Circular profile shortcut */
+.profile-orb{position:relative;width:39px;height:39px;flex:none;display:grid;place-items:center;border:1px solid #526b4d;border-radius:50%;background:radial-gradient(circle at 32% 25%,#536d48,#26382a 60%,#17231b);color:#e8ffdc;text-decoration:none;font-size:14px;font-weight:900;box-shadow:0 0 0 3px #9fe87012,0 5px 18px #0005;transition:transform .18s,border-color .18s,box-shadow .18s}
+.profile-orb:hover{transform:translateY(-1px) scale(1.06);border-color:#b8f36b;box-shadow:0 0 0 4px #9fe87020,0 0 22px #9fe87033}
+.profile-orb i{position:absolute;right:0;bottom:0;width:9px;height:9px;border:2px solid #151a17;border-radius:50%;background:#9fe870}
+@media(max-width:760px){.profile-orb{width:35px;height:35px}}
