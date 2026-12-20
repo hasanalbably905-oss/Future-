@@ -545,6 +545,15 @@ const server = http.createServer(async (req, res) => {
       }
 
 
+      case 'GET /api/games/mines/status': {
+        if (!session) return sendJson(res, 401, { error: 'Sign in first.' });
+        const round = minesRounds.get(session.email);
+        if (!round) return sendJson(res, 200, { active: false, balance: await db.getBalance(session.email) });
+        let probability = 1;
+        for (let i = 0; i < round.revealed.size; i++) probability *= (25 - round.mineCount - i) / (25 - i);
+        const multiplier = round.revealed.size ? Math.floor((0.99 / probability) * 100) / 100 : 1;
+        return sendJson(res, 200, { active: true, bet: round.bet, mineCount: round.mineCount, revealed: [...round.revealed], safe: round.revealed.size, multiplier, cashout: Math.floor(round.bet * multiplier * 100) / 100, balance: await db.getBalance(session.email) });
+      }
       case 'POST /api/games/mines/start': {
         if (!session) return sendJson(res, 401, { error: 'Sign in first.' });
         const body = await readJson(req);
@@ -566,7 +575,7 @@ const server = http.createServer(async (req, res) => {
         if (!Number.isInteger(index) || index < 0 || index > 24 || round.revealed.has(index)) return sendJson(res, 400, { error: 'Invalid tile.' });
         if (round.positions.has(index)) {
           minesRounds.delete(session.email);
-          return sendJson(res, 200, { mine: true, index, balance: await db.getBalance(session.email) });
+          return sendJson(res, 200, { mine: true, index, minePositions: [...round.positions], revealed: [...round.revealed], balance: await db.getBalance(session.email) });
         }
         round.revealed.add(index);
         const safe = round.revealed.size;
