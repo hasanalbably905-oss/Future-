@@ -582,3 +582,75 @@ footer,.footer{border-color:#292c32!important;color:#8d929b!important}
 @media(max-width:760px){.sidebar{background:#0d0f12!important}}
 
 
+
+/* FUTURE COMPLETE MONOCHROME REDESIGN */
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;color:#f4f4f5!important;background:#090a0c!important;color-scheme:dark;--bg:#090a0c;--panel:#111216;--line:#292a30;--muted:#92939b;--green:#f1f1f2;--green2:#c9cbd0;--purple:#d5d6da}
+*{box-sizing:border-box}
+html,body{background:#090a0c!important;color:#f4f4f5!important}
+body{background:radial-gradient(ellipse at 50% -18%,#25262b 0,transparent 48%),#090a0c!important}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.sidebar,.settings-side,.admin-shell>.sidebar{background:#0d0e11!important;border-color:#25262c!important}
+.logo,.brand,.side-brand,.visual-brand{color:#f6f6f7!important;letter-spacing:-.8px!important}
+.logo span,.brand span,.footer>span:first-child span{color:#fff!important}
+.side-label,.side-caption,.section-caption,.eyebrow,.overline,.game-category,.game-kicker{color:#a6a7ae!important;letter-spacing:1.5px!important}
+.side-link,.settings-nav,.back-link{color:#a7a8af!important;border-radius:8px!important}
+.side-link:hover,.side-link.active,.settings-nav:hover,.settings-nav.active{background:#222329!important;color:#fff!important;box-shadow:inset 2px 0 #eee!important}
+.main-area,.settings-main,.admin-shell .content,.account-page,.game-page,.game{background:transparent!important;color:#f4f4f5!important}
+.topbar,.settings-header,.top,.game-top,.account-head{border-color:#28292f!important}
+.crumb,.secure-label,.secure,.wallet-chip small,.wallet-chip b,.game-balance,.profile-pill,.game-top-right{color:#e4e4e7!important}
+.wallet-chip,.game-balance,.profile-orb,.avatar,.wallet-icon,.demo-note,.settings-card,.panel,.stat-card,.game-card,.balance-card,.profile-card,.vip-panel,.aside-card,.login-panel,.auth-card,.crash-board,.keno-board-wrap,.game-controls,.board,.controls,.stage,.result-panel{background:#131419!important;border:1px solid #292a31!important;box-shadow:0 12px 36px #0005!important}
+.wallet-chip,.game-balance{border-radius:9px!important}
+.wallet-icon,.avatar,.profile-orb,.wallet-mark,.section-icon,.nav-icon{background:#26272d!important;color:#f5f5f6!important}
+.outline-btn,.filter,.quick,.seg,.clear-btn,.small-btn,.refresh,.search input,.money-input,.amount input,.auth-card input,.settings-card input,.settings-card select{background:#17181e!important;color:#eee!important;border:1px solid #35363e!important;border-radius:8px!important}
+.primary-btn,.play-btn,.cash-btn,.primary,.save-btn,.auth-submit,.auth-card button[type=submit]{background:#f0f0f1!important;color:#111216!important;border:1px solid #f0f0f1!important;border-radius:8px!important;font-weight:800!important;box-shadow:none!important}
+.primary-btn:hover,.play-btn:hover,.cash-btn:hover,.primary:hover,.save-btn:hover,.auth-submit:hover{background:#d1d2d6!important;color:#090a0c!important}
+.welcome,.lobby-welcome,.account-hero,.game-title,.section-top,.page-head{border-color:#292a30!important}
+.welcome h1,.lobby-welcome h1,.account-hero h1,.game-title h1,.section-top h2,.page-head h1,.settings-header h1{color:#fafafa!important;letter-spacing:-1.8px!important}
+.welcome h1 em,.lobby-welcome h1 em,.section-top h2 span,.game-title h1 span{color:#c6c7cc!important}
+.welcome p,.lobby-welcome p,.game-info p,.sub,.card-help,.note,.settings-footer,.game-disclaimer{color:#9b9ca4!important}
+.welcome-art,.lobby-welcome-art,.art-glow,.orb-core,.lobby-orbit,.orbit{filter:grayscale(1)!important}
+.orb-core,.lobby-token,.visual-emblem,.auth-mark,.float-icon,.game-image,.image-fallback,.crash-fallback,.keno-fallback{filter:grayscale(1)!important}
+.game-card{border-radius:12px!important;overflow:hidden!important;transition:transform .2s,border-color .2s!important}
+.game-card:hover{transform:translateY(-3px)!important;border-color:#666870!important}
+.game-image{background:#1a1b20!important}
+.game-info{background:#131419!important}
+.game-info h3,.game-info h2,.game-card h3{color:#f4f4f5!important}
+.play-circle{border-color:#777981!important;color:#fff!important}
+.game-card:hover .play-circle{background:#eee!important;color:#111!important}
+.filter.active,.filter.selected,.selected-counter,.tag,.demo-badge,.status-tag,.vip-tag,.standard-tag{background:#28292f!important;border-color:#505159!important;color:#f3f3f4!important}
+.vip-lounge,.advertising-grid,.game-ad,.vip-panel,.vip-note{background:#15161b!important;border:1px solid #303139!important;color:#eee!important}
+.vip-glow,.ad-glow,.vip-seal,.vip-icon{filter:grayscale(1)!important}
+.game-page{max-width:1500px!important;margin:0 auto!important;padding:24px clamp(14px,3vw,42px)!important}
+.game-top{min-height:60px!important}
+.game-title{margin:28px 0!important}
+.game-title h1{font-size:clamp(30px,4vw,46px)!important}
+.crash-layout,.keno-layout,.layout{gap:18px!important}
+.crash-board,.keno-board-wrap,.board,.stage{border-radius:12px!important}
+.flight-stage,.plinko-field,.numbers,.tiles{filter:grayscale(1)!important}
+.number-tile,.tile,.peg,.bin,.payout-card,.payout-step,.metric,.control-stat{background:#202127!important;border-color:#3a3b43!important;color:#f1f1f2!important}
+.number-tile.tile-selected,.tile.safe-gem,.number-tile:focus{background:#e8e8ea!important;color:#111!important;border-color:#fff!important}
+.game-controls,.controls{border-radius:12px!important;padding:18px!important}
+.panel-heading,.board-heading,.draw-title,.section-heading{color:#f4f4f5!important}
+.stats,.stat-grid{gap:12px!important}
+.stat-card,.settings-card,.panel,.profile-card,.balance-card{border-radius:11px!important}
+.settings-layout{gap:18px!important}
+.settings-nav{border:1px solid transparent!important}
+.settings-nav.active{border-color:#36373e!important}
+.detail-row,.activity-row,.table-wrap tr,.table-scroll tr{border-color:#303139!important}
+input,select,textarea{accent-color:#eee!important}
+.auth-backdrop{background:#050507d9!important;backdrop-filter:blur(18px)!important}
+.auth-card,.auth-card-modern,.login-panel{border-radius:14px!important;background:#121318!important;border-color:#33343b!important}
+.auth-card h2,.login-panel h1{color:#fff!important}
+.auth-mark{background:#f0f0f1!important;color:#111!important}
+.auth-card input:focus,.settings-card input:focus{border-color:#aaa!important;box-shadow:0 0 0 3px #fff1!important}
+footer,.footer{border-color:#292a30!important;color:#92939b!important}
+.green-dot,.demo-pulse,.panel-live i,.visual-live{background:#eee!important;box-shadow:0 0 10px #ffffff55!important}
+.tag,.game-status,.notice,.auth-error,.error{border-radius:8px!important}
+.admin-shell{background:#090a0c!important;color:#f4f4f5!important}
+.admin-shell .sidebar{background:#0d0e11!important;border-right:1px solid #292a30!important}
+.admin-shell .panel,.admin-shell .stats>div,.admin-shell .login-panel{background:#131419!important;border-color:#303139!important}
+.admin-shell table th{color:#a8a9b0!important}
+.admin-shell table td{color:#eee!important;border-color:#303139!important}
+@media(max-width:760px){.sidebar,.settings-side{background:#0d0e11!important}.main-area{padding-left:15px!important;padding-right:15px!important}.game-page{padding:16px 12px!important}.game-controls,.controls{padding:14px!important}}
