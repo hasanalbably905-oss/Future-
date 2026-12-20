@@ -175,29 +175,22 @@
       </div>
     </header>
 
-    <div class="promo-ticker"><span class="ticker-label">FUTURE UPDATES</span><div class="ticker-track"><span>✦ NEW ORIGINALS AVAILABLE</span><span>◆ EXPLORE MINES, PLINKO & SLIDE</span><span>✦ COMPLIMENTARY PLAY CREDITS</span><span>◆ NEW EXPERIENCES COMING SOON</span><span>✦ NEW ORIGINALS AVAILABLE</span></div></div>
-
-    <section class="welcome universe-hero">
-      <div class="universe-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="welcome-copy universe-copy">
-        <div class="overline"><span class="green-dot"></span> THE NEXT LEVEL OF PLAY</div>
-        <h1>YOUR GAME.<br/><em>YOUR FUTURE.</em></h1>
-        <p>Step into a new arcade universe. Discover original games, chase new experiences and play your way.</p>
-        <a class="primary-btn explore-btn" href="#games">PLAY NOW <span>→</span></a>
-        <div class="universe-proof"><span><b>05</b> ORIGINAL GAMES</span><i></i><span><b>01</b> NEW WORLD</span></div>
+    <section class="lobby-welcome">
+      <div class="lobby-welcome-copy">
+        <div class="overline"><span class="green-dot"></span> WELCOME TO FUTURE ORIGINALS</div>
+        <h1>Play your favourites.</h1>
+        <p>Discover quick games, explore new experiences and find your next favourite.</p>
       </div>
-      <div class="welcome-art universe-art" aria-label="Future universe glowing 3D emblem">
-        <div class="universe-halo halo-a"></div><div class="universe-halo halo-b"></div><div class="universe-halo halo-c"></div>
-        <div class="universe-ring ring-a"></div><div class="universe-ring ring-b"></div>
-        <div class="universe-orbit-dot dot-a"></div><div class="universe-orbit-dot dot-b"></div><div class="universe-orbit-dot dot-c"></div>
-        <div class="orb-core universe-core"><span>F</span><i></i></div>
-        <div class="universe-wordmark">FUTURE <span>✦</span> ARCADE</div>
-        <div class="float-card float-top"><span class="float-icon">✦</span><div><b>PLAY YOUR WAY</b><small>Choose your game</small></div></div>
-        <div class="float-card float-bottom"><span class="float-icon green-icon">↗</span><div><b>FUTURE ORIGINALS</b><small>Your next game awaits</small></div></div>
-        <div class="art-glow"></div>
-      </div>
+      <div class="lobby-welcome-art" aria-hidden="true"><div class="lobby-orbit"></div><div class="lobby-orbit second"></div><div class="lobby-token">F<span>.</span></div></div>
+      <a class="lobby-feature-link" href="#originals">EXPLORE ORIGINALS <span>↗</span></a>
     </section>
-
+    <nav class="lobby-categories" aria-label="Game categories">
+      <a class="selected" href="#games">✦ All games</a>
+      <a href="#originals">◈ Originals</a>
+      <a href="#popular">🔥 Popular</a>
+      <a href="#games">▦ Arcade</a>
+      <a href="#games">◎ Numbers</a>
+    </nav>
     <section class="games-section" id="games">
       <div class="section-top">
         <div><div class="overline">PICK YOUR EXPERIENCE</div><h2>Explore games<span>.</span></h2></div>
