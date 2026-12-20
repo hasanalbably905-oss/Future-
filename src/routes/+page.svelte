@@ -139,7 +139,7 @@
 
 <div class="app-shell">
   <aside class:mobile-open={mobileMenu} class="sidebar">
-    <a class="logo" href="/">FUTURE<span>.</span></a>
+    <a class="logo" href="/">FUTURE</a>
     <div class="side-label">LOBBY</div>
     <a class="side-link active" href="/"><span>⌂</span> Home</a>
     <a class="side-link" href="#games"><span>▦</span> All games</a>
@@ -189,7 +189,7 @@
         <h1>Play your favourites.</h1>
         <p>Discover quick games, explore new experiences and find your next favourite.</p>
       </div>
-      <div class="lobby-welcome-art" aria-hidden="true"><div class="lobby-orbit"></div><div class="lobby-orbit second"></div><div class="lobby-token">F<span>.</span></div></div>
+      <div class="lobby-welcome-art" aria-hidden="true"><div class="lobby-orbit"></div><div class="lobby-orbit second"></div><div class="lobby-token">✦</div></div>
       <a class="lobby-feature-link" href="#originals">EXPLORE ORIGINALS <span>↗</span></a>
     </section>
     <nav class="lobby-categories" aria-label="Game categories">
@@ -242,7 +242,7 @@
       </div>
     </section>
 
-    <footer class="footer"><span>FUTURE<span>.</span></span><span>NO CASH VALUE · NO DEPOSITS OR WITHDRAWALS</span><span>BUILT FOR THE NEXT GENERATION</span></footer>
+    <footer class="footer"><span>FUTURE</span><span>NO CASH VALUE · NO DEPOSITS OR WITHDRAWALS</span><span>BUILT FOR THE NEXT GENERATION</span></footer>
   </main>
 </div>
 
@@ -251,14 +251,14 @@
     <dialog open class="auth-card auth-card-modern" aria-modal="true" aria-labelledby="auth-title">
       <section class="auth-visual" aria-label="Future arcade">
         <div class="visual-orbit visual-orbit-a"></div><div class="visual-orbit visual-orbit-b"></div>
-        <div class="visual-brand">FUTURE<span>.</span></div>
-        <div class="visual-center"><div class="visual-emblem">F<span>.</span></div><div class="visual-kicker">THE ARCADE EXPERIENCE</div><h2>Make your<br/>next move.</h2><p>One account. A whole new world of play.</p></div>
+        <div class="visual-brand">FUTURE</div>
+        <div class="visual-center"><div class="visual-emblem">✦</div><div class="visual-kicker">THE ARCADE EXPERIENCE</div><h2>Make your<br/>next move.</h2><p>One account. A whole new world of play.</p></div>
         <div class="visual-bottom"><span class="visual-live"></span><div><b>PLAY YOUR WAY</b><small>Explore games with complimentary credits</small></div></div>
         <div class="visual-decoration">FUTURE / 2026</div>
       </section>
       <section class="auth-content">
-      <div class="auth-top"><a class="logo" href="/">FUTURE<span>.</span></a><span class="secure-label"><i></i> SECURE ACCESS</span></div>
-      <div class="auth-mark">F<span>.</span></div>
+      <div class="auth-top"><a class="logo" href="/">FUTURE</a><span class="secure-label"><i></i> SECURE ACCESS</span></div>
+      <div class="auth-mark">✦</div>
       <div class="overline centered">YOUR NEXT SESSION STARTS HERE</div>
       <h2 id="auth-title">{authMode === 'login' ? 'Welcome back.' : authMode === 'register' ? 'Create your account.' : authMode === 'forgot' ? 'Reset your password.' : 'Choose a new password.'}</h2>
       <p class="auth-desc">{authMode === 'login' ? 'Sign in to pick up where you left off.' : authMode === 'register' ? 'Create an account and enter the Future arcade.' : authMode === 'forgot' ? 'We’ll email you a secure password reset link.' : 'Your new password must be at least 8 characters.'}</p>
