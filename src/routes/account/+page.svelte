@@ -40,12 +40,13 @@
   </section>
   {#if loading}<div class="panel loading">Loading your account…</div>{:else if error}<div class="panel error">{error}</div>{:else if data}
     <section class="profile-card panel">
-      <div class="avatar">{data.email.slice(0,1).toUpperCase()}</div><div class="identity"><b>{data.displayName || data.email}</b><small>{data.email} · Member since {date(data.createdAt)} · {data.provider || 'email'} account</small></div>
+      <div class="avatar">{data.email.slice(0,1).toUpperCase()}</div>
+      <div class="identity"><b>{data.displayName || data.email}</b><small>{data.email} · Member since {date(data.createdAt)} · {data.provider || 'email'} account</small></div>
       {#if data.isVip}<span class="vip-tag">✦ VIP VERIFIED</span>{:else}<span class="standard-tag">STANDARD</span>{/if}
     </section>
     <section class="profile-editor panel"><div><div class="eyebrow">PROFILE DETAILS</div><h2>Personalize your profile<span>.</span></h2><p>Choose the display name shown on your account. Your sign-in email will not change.</p></div><form onsubmit={saveProfile}><label for="display-name">DISPLAY NAME</label><input id="display-name" bind:value={displayName} minlength="2" maxlength="32" placeholder="Your display name" required/><button disabled={savingProfile}>{savingProfile ? 'SAVING…' : 'SAVE PROFILE'} <span>→</span></button>{#if profileNotice}<small class:success={profileNotice==='Profile updated successfully.'} class="profile-notice">{profileNotice}</small>{/if}</form></section>
     <section class="stat-grid">
-      <article class="stat-card balance-card"><small>AVAILABLE DEMO BALANCE</small><strong>{money(data.balance)}</strong><span>Complimentary credits · no cash value</span></article>
+      <article class="stat-card balance-card"><div class="balance-top"><span class="wallet-mark">▣</span><small>MY WALLET</small><span class="demo-label">DEMO CREDITS</span></div><strong>{money(data.balance)}</strong><span>Available balance · complimentary credits, no cash value</span><div class="balance-actions"><a href="/settings">Wallet activity <b>↗</b></a><span>USD <i>•</i> Balance</span></div></article>
       <article class="stat-card"><small>MEMBERSHIP</small><strong>{data.isVip ? 'VIP' : 'PLAYER'}</strong><span>{data.isVip ? 'Exclusive member access' : 'Standard Future access'}</span></article>
       <article class="stat-card"><small>WALLET ADJUSTMENTS</small><strong>{data.transactions?.length || 0}</strong><span>Recent admin wallet operations</span></article>
     </section>
@@ -83,4 +84,23 @@
 .activity{padding:19px;margin-top:12px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-heading h2{font-size:19px;margin:6px 0 0}.section-heading>a{color:#b8f36b;font-size:10px;text-decoration:none}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#78877c;font-size:8px;letter-spacing:1px;font-weight:850}td,th{padding:12px 10px;border-bottom:1px solid #202923}td{font-size:10px;color:#dce6dd}td small{display:block;color:#7f8c82;font-size:9px;margin-top:4px;text-transform:capitalize}.empty{min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#b8f36b}.empty span{font-size:25px}.empty b{font-size:12px;color:#e8f0e9;margin-top:9px}.empty small{font-size:10px;color:#87948a;margin-top:5px}.note{font-size:9px;color:#748178;line-height:1.6;margin:14px 0 0}.loading,.error{padding:28px;text-align:center;color:#a6b2a8}.error{color:#ffabb4}footer{text-align:center;margin:28px 0 0;color:#69766c;font-size:9px;font-weight:900;letter-spacing:1.3px}
 @media(max-width:700px){.account-page{padding-left:14px;padding-right:14px}.profile-editor{grid-template-columns:1fr;gap:14px}.account-head{height:62px}.account-head nav{gap:13px}.account-head nav a{font-size:9px}.account-hero{align-items:flex-start;flex-direction:column;padding:27px 0 19px}.account-hero h1{font-size:34px}.profile-card{padding:13px;gap:9px;flex-wrap:wrap}.identity b{font-size:11px}.identity small{font-size:9px}.vip-tag,.standard-tag{font-size:7px;padding:5px 7px;margin-left:0}.stat-grid{grid-template-columns:1fr;gap:8px}.stat-card{padding:15px}.stat-card strong{font-size:23px}.vip-panel{align-items:flex-start;flex-wrap:wrap;padding:15px}.vip-panel>a{margin-left:0}.activity{padding:14px}.section-heading{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:no-preference){.stat-card,.profile-editor button{transition:transform .18s,border-color .18s,background .18s}.profile-editor button:hover{transform:translateY(-1px)}}
+
+/* Centered profile and Thrill-inspired wallet balance */
+.profile-card{min-height:190px;flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:24px 18px;background:radial-gradient(ellipse at 50% 0%,#1b2a1a,#101613 68%);position:relative;overflow:hidden}
+.profile-card:before{content:"";position:absolute;width:230px;height:130px;border-radius:50%;background:#b8f36b0b;filter:blur(35px);top:-70px;left:calc(50% - 115px)}
+.profile-card .avatar{width:76px;height:76px;border-radius:50%;font-size:27px;border:2px solid #607d45;box-shadow:0 0 0 6px #b8f36b0c,0 8px 28px #0008;position:relative}
+.profile-card .identity{position:relative}.profile-card .identity b{font-size:16px}.profile-card .identity small{font-size:10px;line-height:1.6}
+.profile-card .vip-tag,.profile-card .standard-tag{margin:0}
+.stat-grid{grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr))}
+.balance-card{min-height:174px;padding:19px 21px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#293b20,#151f15 58%,#111812);border-color:#465b38}
+.balance-card:before{content:"";position:absolute;inset:auto 15% -90px;height:130px;background:#b8f36b1c;filter:blur(40px);border-radius:50%}
+.balance-top{display:flex;align-items:center;gap:8px;position:absolute;top:15px;left:16px;right:16px}
+.balance-top small{font-size:8px;color:#a8b79f;letter-spacing:1.4px;font-weight:900}
+.wallet-mark{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;background:#b8f36b1c;color:#c9f69b;font-size:13px}
+.demo-label{margin-left:auto;padding:5px 7px;border:1px solid #526c3d;border-radius:4px;color:#c6ed9d;font-size:7px;letter-spacing:.8px}
+.balance-card strong{position:relative;font-size:clamp(30px,4vw,42px);font-weight:850;letter-spacing:-1.7px;color:#e9f8dd;margin:19px 0 3px;font-variant-numeric:tabular-nums}
+.balance-card>span{position:relative;font-size:9px;color:#9aab94}
+.balance-actions{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff13;margin-top:16px;padding-top:11px;color:#8c9b87;font-size:8px}
+.balance-actions a{color:#c5ee9a;text-decoration:none;font-weight:850}.balance-actions a b{font-size:13px;margin-left:4px}.balance-actions i{font-style:normal;color:#b8f36b;padding:0 4px}
+@media(max-width:700px){.stat-grid{grid-template-columns:1fr}.balance-card{min-height:170px}.profile-card{min-height:180px}}
 </style>
