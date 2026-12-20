@@ -51,7 +51,7 @@ async function init() {
   }
   const { Pool } = require('pg');
   pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
-  await pool.query("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), provider TEXT NOT NULL DEFAULT 'email', password_updated_at TIMESTAMPTZ); CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS sessions_email_idx ON sessions(email); CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at); CREATE TABLE IF NOT EXISTS password_reset_tokens (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL); CREATE TABLE IF NOT EXISTS demo_wallets (email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE, balance NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (balance >= 0)); CREATE TABLE IF NOT EXISTS contact_messages (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, name TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE TABLE IF NOT EXISTS admin_wallet_transactions (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, admin_username TEXT NOT NULL, action TEXT NOT NULL, amount NUMERIC(14,2) NOT NULL, old_balance NUMERIC(14,2) NOT NULL, new_balance NUMERIC(14,2) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());");
+  await pool.query("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), provider TEXT NOT NULL DEFAULT 'email', password_updated_at TIMESTAMPTZ, display_name TEXT NOT NULL DEFAULT ''); ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT NOT NULL DEFAULT ''; CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS sessions_email_idx ON sessions(email); CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at); CREATE TABLE IF NOT EXISTS password_reset_tokens (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL); CREATE TABLE IF NOT EXISTS demo_wallets (email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE, balance NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (balance >= 0)); CREATE TABLE IF NOT EXISTS contact_messages (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, name TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE TABLE IF NOT EXISTS admin_wallet_transactions (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, admin_username TEXT NOT NULL, action TEXT NOT NULL, amount NUMERIC(14,2) NOT NULL, old_balance NUMERIC(14,2) NOT NULL, new_balance NUMERIC(14,2) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());");
   // Import existing JSON accounts and demo balances once; ON CONFLICT keeps this safe on every restart.
   const oldUsers = readLegacyJson('users.json');
   for (const [email, record] of Object.entries(oldUsers)) {
@@ -82,14 +82,20 @@ async function init() {
 }
 async function getUser(email) {
   if (!pool) return fallback.users[email] || null;
-  const { rows } = await pool.query('SELECT email, password_hash AS hash, salt, created_at AS "createdAt", provider, password_updated_at AS "passwordUpdatedAt" FROM users WHERE email=$1', [email]);
+  const { rows } = await pool.query('SELECT email, password_hash AS hash, salt, created_at AS "createdAt", provider, password_updated_at AS "passwordUpdatedAt", display_name AS "displayName" FROM users WHERE email=$1', [email]);
   return rows[0] || null;
 }
 async function createUser(email, record) {
-  const d = { hash: record.hash, salt: record.salt, createdAt: record.createdAt || new Date().toISOString(), provider: record.provider || 'email' };
+  const d = { hash: record.hash, salt: record.salt, createdAt: record.createdAt || new Date().toISOString(), provider: record.provider || 'email', displayName: String(record.displayName || '') };
   if (!pool) { if (fallback.users[email]) return false; fallback.users[email] = d; saveFallback(); return true; }
   const r = await pool.query('INSERT INTO users(email,password_hash,salt,created_at,provider) VALUES($1,$2,$3,$4,$5) ON CONFLICT(email) DO NOTHING', [email,d.hash,d.salt,d.createdAt,d.provider]);
   return r.rowCount === 1;
+}
+async function updateProfile(email, displayName) {
+  const value = String(displayName || '').trim().replace(/\s+/g, ' ');
+  if (!value || value.length > 32) return false;
+  if (!pool) { if (!fallback.users[email]) return false; fallback.users[email] = { ...fallback.users[email], displayName: value }; saveFallback(); return true; }
+  const r = await pool.query('UPDATE users SET display_name=$2 WHERE email=$1', [email, value]); return r.rowCount === 1;
 }
 async function updatePassword(email, record) {
   const now = new Date().toISOString();
@@ -223,4 +229,4 @@ async function cleanup() {
   if(!pool){const n=Date.now();for(const [k,v] of Object.entries(fallback.sessions))if(v.expires<n)delete fallback.sessions[k];for(const [k,v] of Object.entries(fallback.resetTokens))if(v.expires<n)delete fallback.resetTokens[k];saveFallback();return;}
   await pool.query('DELETE FROM sessions WHERE expires_at<NOW()');await pool.query('DELETE FROM password_reset_tokens WHERE expires_at<NOW()');
 }
-module.exports={init,getUser,createUser,updatePassword,createSession,getSession,deleteSession,deleteSessionsByEmail,createResetToken,getResetToken,deleteResetToken,deleteResetTokensByEmail,getBalance,debit,credit,adminOverview,adminListUsers,adminAdjustBalance,adminListTransactions,addContact,cleanup};
+module.exports={init,getUser,createUser,updateProfile,updatePassword,createSession,getSession,deleteSession,deleteSessionsByEmail,createResetToken,getResetToken,deleteResetToken,deleteResetTokensByEmail,getBalance,debit,credit,adminOverview,adminListUsers,adminAdjustBalance,adminListTransactions,addContact,cleanup};
