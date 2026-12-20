@@ -3,6 +3,8 @@
   let authOpen = false;
   let authMode = 'login';
   let signedIn = false;
+  let isVip = false;
+  let isAdmin = false;
   let email = '';
   let password = '';
   let currentEmail = 'GUEST';
@@ -22,6 +24,8 @@
     if (!meResponse.ok) return false;
     const me = await meResponse.json();
     currentEmail = me.email;
+    isVip = !!me.isVip;
+    isAdmin = !!me.isAdmin;
     const walletResponse = await fetch('/api/wallet');
     if (walletResponse.ok) {
       const wallet = await walletResponse.json();
@@ -103,6 +107,8 @@
   async function logout() {
     await fetch('/api/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
     signedIn = false;
+    isVip = false;
+    isAdmin = false;
     currentEmail = 'GUEST';
     balance = 0;
     openAuth('login');
@@ -134,7 +140,9 @@
     <div class="side-label">MENU</div>
     <a class="side-link active" href="/"><span>⌂</span> Home</a>
     <a class="side-link" href="#games"><span>▦</span> All games</a>
-    <a class="side-link" href="#popular"><span>✦</span> Popular</a>\n    <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
+    <a class="side-link" href="#popular"><span>✦</span> Popular</a>
+    {#if signedIn}<a class="side-link" href="/account"><span>◉</span> My account</a>{/if}
+    <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
     <div class="side-label space-top">CATEGORIES</div>
     <a class="side-link" href="#games"><span>🚀</span> Arcade</a>
     <a class="side-link" href="#games"><span>🎯</span> Number games</a>
@@ -151,7 +159,8 @@
       <div class="top-right">
         {#if signedIn}
           <div class="wallet-chip"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>{money(balance)}</b></div></div>
-          <div class="account-chip"><span class="avatar">{currentEmail.slice(0,1).toUpperCase()}</span><span class="account-email">{currentEmail}</span></div>
+          {#if isVip}<a class="vip-badge" href="/account">✦ VIP MEMBER</a>{/if}
+          <a class="account-chip" href="/account"><span class="avatar">{currentEmail.slice(0,1).toUpperCase()}</span><span class="account-email">{currentEmail}</span></a>
           <button class="outline-btn" onclick={logout}>Log out</button>
         {:else}
           <div class="wallet-chip guest-wallet"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>$0.00</b></div></div>
@@ -159,6 +168,8 @@
         {/if}
       </div>
     </header>
+
+    <div class="promo-ticker"><span class="ticker-label">FUTURE UPDATES</span><div class="ticker-track"><span>✦ NEW ORIGINALS AVAILABLE</span><span>◆ EXPLORE MINES, PLINKO & SLIDE</span><span>✦ COMPLIMENTARY PLAY CREDITS</span><span>◆ NEW EXPERIENCES COMING SOON</span><span>✦ NEW ORIGINALS AVAILABLE</span></div></div>
 
     <section class="welcome">
       <div class="welcome-copy">
@@ -191,6 +202,9 @@
         </a>
       </div>
       <div class="section-top originals-heading"><div><div class="overline">MADE FOR THE FUTURE</div><h2>Future <span>Originals.</span></h2></div><span class="view-all">EXCLUSIVE GAMES</span></div>
+      {#if isVip}
+        <section class="vip-lounge"><div><div class="vip-eyebrow">✦ PRIVATE MEMBER AREA</div><h3>Welcome to the VIP lounge.</h3><p>Exclusive member styling, account tools and priority access are enabled for this account.</p></div><a href="/account">OPEN VIP ACCOUNT ↗</a><span class="vip-glow"></span></section>
+      {/if}
       <div class="filter-row"><span class="filter active">All games <b>05</b></span><span class="filter">Arcade</span><span class="filter">Numbers</span><span class="filter">Featured</span></div>
       <div class="game-grid" id="popular">
         <a class="game-card crash-card" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
