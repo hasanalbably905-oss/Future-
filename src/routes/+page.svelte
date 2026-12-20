@@ -174,7 +174,7 @@
         {#if signedIn}
           <a class="wallet-chip" href="/account" aria-label="Open wallet"><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>{money(balance)}</b></div><span class="wallet-chevron">↗</span></a>
           {#if isVip}<a class="vip-badge" href="/account">✦ VIP</a>{/if}
-          <a class="account-chip" href="/account" aria-label="Open account"><span class="avatar">{currentEmail.slice(0,1).toUpperCase()}</span><span class="account-email">{currentEmail}</span><span class="account-chevron">⌄</span></a>
+          <a class="profile-orb" href="/settings" aria-label="Open profile settings" title="Profile settings"><span>{currentEmail.slice(0,1).toUpperCase()}</span><i></i></a>
           <button class="outline-btn" onclick={logout}>Log out</button>
         {:else}
           <a class="wallet-chip guest-wallet" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>$0.00</b></div></a>
