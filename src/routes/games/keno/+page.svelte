@@ -54,7 +54,7 @@
 </script>
 <svelte:head><title>Keno — Future</title><meta name="theme-color" content="#0c0815"/></svelte:head>
 <div class="game-page keno-page">
-  <header class="game-top"><a class="logo" href="/">FUTURE<span>.</span></a><div class="game-top-right"><div class="game-balance"><small>DEMO WALLET</small><b>{money(balance)}</b></div><a class="back-link" href="/">← Lobby</a></div></header>
+  <header class="game-top"><a class="logo" href="/">FUTURE</a><div class="game-top-right"><div class="game-balance"><small>DEMO WALLET</small><b>{money(balance)}</b></div><a class="back-link" href="/">← Lobby</a></div></header>
   <div class="game-title"><div><div class="eyebrow">FUTURE ARCADE / NUMBER DRAW</div><h1>Keno<span>.</span></h1></div><span class="demo-badge">✦ 40 NUMBER GRID</span></div>
   <div class="keno-layout">
     <section class="keno-board-wrap">
