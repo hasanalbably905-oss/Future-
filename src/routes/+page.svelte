@@ -171,21 +171,25 @@
 
     <div class="promo-ticker"><span class="ticker-label">FUTURE UPDATES</span><div class="ticker-track"><span>✦ NEW ORIGINALS AVAILABLE</span><span>◆ EXPLORE MINES, PLINKO & SLIDE</span><span>✦ COMPLIMENTARY PLAY CREDITS</span><span>◆ NEW EXPERIENCES COMING SOON</span><span>✦ NEW ORIGINALS AVAILABLE</span></div></div>
 
-    <section class="welcome">
-      <div class="welcome-copy">
+    <section class="welcome universe-hero">
+      <div class="universe-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="welcome-copy universe-copy">
         <div class="overline"><span class="green-dot"></span> THE NEXT LEVEL OF PLAY</div>
-        <h1>Enter the world<br/><em>of Future.</em></h1>
-        <p>A fresh arcade experience. Discover your next favourite game and play with complimentary credits.</p>
-        <a class="primary-btn explore-btn" href="#games">Explore games <span>→</span></a>
+        <h1>YOUR GAME.<br/><em>YOUR FUTURE.</em></h1>
+        <p>Step into a new arcade universe. Discover original games, chase new experiences and play your way.</p>
+        <a class="primary-btn explore-btn" href="#games">PLAY NOW <span>→</span></a>
+        <div class="universe-proof"><span><b>05</b> ORIGINAL GAMES</span><i></i><span><b>01</b> NEW WORLD</span></div>
       </div>
-      <div class="welcome-art" aria-label="Decorative arcade artwork">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="orb-core"><span>F</span></div>
+      <div class="welcome-art universe-art" aria-label="Future universe glowing 3D emblem">
+        <div class="universe-halo halo-a"></div><div class="universe-halo halo-b"></div><div class="universe-halo halo-c"></div>
+        <div class="universe-ring ring-a"></div><div class="universe-ring ring-b"></div>
+        <div class="universe-orbit-dot dot-a"></div><div class="universe-orbit-dot dot-b"></div><div class="universe-orbit-dot dot-c"></div>
+        <div class="orb-core universe-core"><span>F</span><i></i></div>
+        <div class="universe-wordmark">FUTURE <span>✦</span> ARCADE</div>
         <div class="float-card float-top"><span class="float-icon">✦</span><div><b>PLAY YOUR WAY</b><small>Choose your game</small></div></div>
-        <div class="float-card float-bottom"><span class="float-icon green-icon">↗</span><div><b>FUTURE ARCADE</b><small>Ready when you are</small></div></div>
+        <div class="float-card float-bottom"><span class="float-icon green-icon">↗</span><div><b>FUTURE ORIGINALS</b><small>Your next game awaits</small></div></div>
         <div class="art-glow"></div>
       </div>
-      <div class="hero-index">01 <span>—</span> 03</div>
     </section>
 
     <section class="games-section" id="games">
