@@ -12,6 +12,9 @@
   let message = '';
   let busy = false;
   let mobileMenu = false;
+  let gameSearch = '';
+  let gameCategory = 'All';
+  const gameMatches = (name, category) => (!gameSearch || name.toLowerCase().includes(gameSearch.toLowerCase())) && (gameCategory === 'All' || category === gameCategory || gameCategory === 'Originals');
   let googleEnabled = false;
   let emailEnabled = false;
   let resetToken = '';
@@ -137,21 +140,23 @@
 <div class="app-shell">
   <aside class:mobile-open={mobileMenu} class="sidebar">
     <a class="logo" href="/">FUTURE<span>.</span></a>
-    <div class="side-label">DISCOVER</div>
+    <div class="side-label">LOBBY</div>
     <a class="side-link active" href="/"><span>⌂</span> Home</a>
     <a class="side-link" href="#games"><span>▦</span> All games</a>
-    <a class="side-link" href="#popular"><span>✦</span> Featured</a>
-    <a class="side-link" href="#originals"><span>◈</span> Originals</a>
-    <div class="side-label space-top">YOUR SPACE</div>
+    <a class="side-link" href="#popular"><span>↗</span> Popular games</a>
+    <a class="side-link" href="#originals"><span>◈</span> Future Originals</a>
+    <div class="side-label space-top">YOUR ACCOUNT</div>
     {#if signedIn}
-      <a class="side-link" href="/account"><span>◉</span> Wallet & account</a>
+      <a class="side-link" href="/account"><span>◉</span> Wallet overview</a>
+      <a class="side-link" href="/account"><span>↗</span> Transactions</a>
+      <a class="side-link" href="/account"><span>✦</span> VIP & rewards</a>
     {:else}
       <a class="side-link" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span>◉</span> Sign in</a>
     {/if}
-    <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
-    <div class="side-label space-top">COLLECTIONS</div>
-    <a class="side-link" href="#games"><span>✧</span> Arcade</a>
+    <div class="side-label space-top">DISCOVER</div>
+    <a class="side-link" href="#games"><span>♧</span> Arcade</a>
     <a class="side-link" href="#games"><span>◎</span> Number games</a>
+    <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
     <div class="sidebar-bottom">
       <div class="demo-note"><span class="demo-pulse"></span><div><b>FUTURE ARCADE</b><small>Play with free credits</small></div></div>
       <div class="side-foot">FUTURE © 2026<br/>YOUR ARCADE EXPERIENCE</div>
@@ -161,15 +166,18 @@
   <main class="main-area">
     <header class="topbar">
       <button class="mobile-menu" aria-label="Open menu" onclick={() => mobileMenu = !mobileMenu}>☰</button>
-      <div class="crumb">ARCADE <span>/</span> LOBBY</div>
+      <div class="topbar-left">
+        <div class="crumb">FUTURE <span>/</span> LOBBY</div>
+        <label class="lobby-search" aria-label="Search games"><span>⌕</span><input bind:value={gameSearch} placeholder="Search games..." /></label>
+      </div>
       <div class="top-right">
         {#if signedIn}
-          <div class="wallet-chip"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>{money(balance)}</b></div></div>
-          {#if isVip}<a class="vip-badge" href="/account">✦ VIP MEMBER</a>{/if}
-          <a class="account-chip" href="/account"><span class="avatar">{currentEmail.slice(0,1).toUpperCase()}</span><span class="account-email">{currentEmail}</span></a>
+          <a class="wallet-chip" href="/account" aria-label="Open wallet"><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>{money(balance)}</b></div><span class="wallet-chevron">↗</span></a>
+          {#if isVip}<a class="vip-badge" href="/account">✦ VIP</a>{/if}
+          <a class="account-chip" href="/account" aria-label="Open account"><span class="avatar">{currentEmail.slice(0,1).toUpperCase()}</span><span class="account-email">{currentEmail}</span><span class="account-chevron">⌄</span></a>
           <button class="outline-btn" onclick={logout}>Log out</button>
         {:else}
-          <div class="wallet-chip guest-wallet"><span class="wallet-icon">＄</span><div><small>ACCOUNT BALANCE</small><b>$0.00</b></div></div>
+          <a class="wallet-chip guest-wallet" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>$0.00</b></div></a>
           <button class="primary-btn small-btn" onclick={() => openAuth('login')}>Sign in <span>↗</span></button>
         {/if}
       </div>
@@ -185,11 +193,11 @@
       <a class="lobby-feature-link" href="#originals">EXPLORE ORIGINALS <span>↗</span></a>
     </section>
     <nav class="lobby-categories" aria-label="Game categories">
-      <a class="selected" href="#games">✦ All games</a>
-      <a href="#originals">◈ Originals</a>
-      <a href="#popular">🔥 Popular</a>
-      <a href="#games">▦ Arcade</a>
-      <a href="#games">◎ Numbers</a>
+      <button class:selected={gameCategory === 'All'} onclick={() => gameCategory = 'All'}>✦ All games</button>
+      <button class:selected={gameCategory === 'Originals'} onclick={() => gameCategory = 'Originals'}>◈ Originals</button>
+      <button class:selected={gameCategory === 'Popular'} onclick={() => gameCategory = 'Popular'}>🔥 Popular</button>
+      <button class:selected={gameCategory === 'Arcade'} onclick={() => gameCategory = 'Arcade'}>▦ Arcade</button>
+      <button class:selected={gameCategory === 'Numbers'} onclick={() => gameCategory = 'Numbers'}>◎ Numbers</button>
     </nav>
     <section class="games-section" id="games">
       <div class="section-top">
@@ -208,26 +216,26 @@
       {#if isVip}
         <section class="vip-lounge"><div><div class="vip-eyebrow">✦ PRIVATE MEMBER AREA</div><h3>Welcome to the VIP lounge.</h3><p>Exclusive member styling, account tools and priority access are enabled for this account.</p></div><a href="/account">OPEN VIP ACCOUNT ↗</a><span class="vip-glow"></span></section>
       {/if}
-      <div class="filter-row"><span class="filter active">All games <b>05</b></span><span class="filter">Arcade</span><span class="filter">Numbers</span><span class="filter">Featured</span></div>
+      <div class="filter-row"><button class:active={gameCategory === 'All'} class="filter" onclick={() => gameCategory = 'All'}>All games <b>05</b></button><button class:active={gameCategory === 'Arcade'} class="filter" onclick={() => gameCategory = 'Arcade'}>Arcade</button><button class:active={gameCategory === 'Numbers'} class="filter" onclick={() => gameCategory = 'Numbers'}>Numbers</button><button class:active={gameCategory === 'Popular'} class="filter" onclick={() => gameCategory = 'Popular'}>Featured</button></div>
       <div class="game-grid" id="popular">
-        <a class="game-card crash-card" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+        <a class="game-card crash-card" class:hidden={!gameMatches('Crash', 'ARCADE')} href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
           <div class="game-image crash-image"><img src="/images/crash.svg" alt="Crash game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback crash-fallback"><span class="rocket">↗</span><div class="trail"></div></div><span class="image-tag">FEATURED</span><span class="game-number">01</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · MULTIPLIER</div><h3>Crash</h3><p>Watch the multiplier rise. Choose your moment.</p></div><span class="play-circle">↗</span></div>
         </a>
-        <a class="game-card keno-card" href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+        <a class="game-card keno-card" class:hidden={!gameMatches('Keno', 'NUMBERS')} href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
           <div class="game-image keno-image"><img src="/images/keno.svg" alt="Keno game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback keno-fallback"><div class="number-art"><i>07</i><i>12</i><i>24</i><i>31</i><i>38</i></div></div><span class="image-tag purple-tag">NUMBER GAME</span><span class="game-number">02</span></div>
           <div class="game-info"><div><div class="game-category">NUMBERS · DRAW</div><h3>Keno</h3><p>Pick your numbers and see what the draw brings.</p></div><span class="play-circle">↗</span></div>
         </a>
 
-        <a class="game-card" href={signedIn ? '/games/mines' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+        <a class="game-card" class:hidden={!gameMatches('Mines', 'ARCADE')} href={signedIn ? '/games/mines' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
           <div class="game-image"><img src="/images/mines.svg" alt="Mines game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">STRATEGY</span><span class="game-number">03</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · GRID</div><h3>Mines</h3><p>Find safe tiles and cash out before a mine.</p></div><span class="play-circle">↗</span></div>
         </a>
-        <a class="game-card" href={signedIn ? '/games/plinko' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+        <a class="game-card" class:hidden={!gameMatches('Plinko', 'ARCADE')} href={signedIn ? '/games/plinko' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
           <div class="game-image"><img src="/images/plinko.svg" alt="Plinko game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">BALL DROP</span><span class="game-number">04</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · MULTIPLIER</div><h3>Plinko</h3><p>Drop the ball and land on a multiplier.</p></div><span class="play-circle">↗</span></div>
         </a>
-        <a class="game-card" href={signedIn ? '/games/slide' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+        <a class="game-card" class:hidden={!gameMatches('Slide', 'ARCADE')} href={signedIn ? '/games/slide' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
           <div class="game-image"><img src="/images/slide.svg" alt="Slide game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">MULTIPLIER</span><span class="game-number">05</span></div>
           <div class="game-info"><div><div class="game-category">ARCADE · TARGET</div><h3>Slide</h3><p>Choose a target and try to beat the result.</p></div><span class="play-circle">↗</span></div>
         </a>
