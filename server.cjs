@@ -27,6 +27,10 @@ const ADMIN_USERNAME = process.env.ADMIN_USERNAME || '';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const adminSessions = new Map();
 const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const VIP_EMAILS = new Set(['3mkm@gmail.com','uncle@gmail.com','hamd@gmail.com','yahya@gmail.com']);
+const VIP_BOOTSTRAP_PASSWORD = process.env.VIP_BOOTSTRAP_PASSWORD || '00000000';
+function isVip(email) { return VIP_EMAILS.has(String(email || '').toLowerCase()); }
+function adminAccess(req, session) { return getAdminSession(req) || (session && isVip(session.email) ? { username: session.email, token: null, vip: true } : null); }
 function adminCookie(token, maxAgeSeconds) {
   return `admin_sid=${token}; HttpOnly; SameSite=Strict; Path=/api/admin; Max-Age=${maxAgeSeconds}` + (COOKIE_SECURE ? '; Secure' : '');
 }
@@ -254,9 +258,9 @@ const server = http.createServer(async (req, res) => {
 
     switch (`${req.method} ${url.pathname}`) {
       case 'GET /api/admin/session': {
-        const admin = getAdminSession(req);
+        const admin = adminAccess(req, session);
         return admin
-          ? sendJson(res, 200, { authenticated: true, username: admin.username })
+          ? sendJson(res, 200, { authenticated: true, username: admin.username, vip: !!admin.vip })
           : sendJson(res, 401, { authenticated: false });
       }
       case 'POST /api/admin/login': {
@@ -274,24 +278,24 @@ const server = http.createServer(async (req, res) => {
       }
       case 'POST /api/admin/logout': {
         const admin = getAdminSession(req);
-        if (admin) adminSessions.delete(admin.token);
+        if (admin?.token) adminSessions.delete(admin.token);
         return sendJson(res, 200, { ok: true }, { 'Set-Cookie': adminCookie('', 0) });
       }
 
       case 'GET /api/admin/overview': {
-        if (!getAdminSession(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+        if (!adminAccess(req, session)) return sendJson(res, 401, { error: 'Unauthorized' });
         return sendJson(res, 200, await db.adminOverview());
       }
       case 'GET /api/admin/users': {
-        if (!getAdminSession(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+        if (!adminAccess(req, session)) return sendJson(res, 401, { error: 'Unauthorized' });
         return sendJson(res, 200, { users: await db.adminListUsers(url.searchParams.get('q') || '') });
       }
       case 'GET /api/admin/transactions': {
-        if (!getAdminSession(req)) return sendJson(res, 401, { error: 'Unauthorized' });
+        if (!adminAccess(req, session)) return sendJson(res, 401, { error: 'Unauthorized' });
         return sendJson(res, 200, { transactions: await db.adminListTransactions() });
       }
       case 'POST /api/admin/wallet': {
-        const admin = getAdminSession(req);
+        const admin = adminAccess(req, session);
         if (!admin) return sendJson(res, 401, { error: 'Unauthorized' });
         const body = await readJson(req);
         const email = normalizeEmail(body.email);
@@ -428,7 +432,14 @@ const server = http.createServer(async (req, res) => {
       case 'GET /api/me': {
         if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
         const account = await db.getUser(session.email);
-        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email' });
+        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email', isVip: isVip(session.email), isAdmin: isVip(session.email) });
+      }
+
+      case 'GET /api/account/summary': {
+        if (!session) return sendJson(res, 401, { error: 'Please sign in first.' });
+        const account = await db.getUser(session.email);
+        const history = (await db.adminListTransactions()).filter(tx => tx.email === session.email).slice(0, 50);
+        return sendJson(res, 200, { email: session.email, createdAt: account?.createdAt || null, provider: account?.provider || 'email', isVip: isVip(session.email), isAdmin: isVip(session.email), balance: await db.getBalance(session.email), transactions: history });
       }
 
       case 'GET /api/wallet': {
@@ -684,7 +695,13 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-db.init().then(() => {
+db.init().then(async () => {
+  for (const email of VIP_EMAILS) {
+    if (!(await db.getUser(email))) {
+      const record = await hashPassword(VIP_BOOTSTRAP_PASSWORD);
+      await db.createUser(email, { ...record, createdAt: new Date().toISOString(), provider: 'email' });
+    }
+  }
   server.listen(PORT, HOST, () => {
     console.log(`Future يعمل على http://${HOST}:${PORT}`);
   });
