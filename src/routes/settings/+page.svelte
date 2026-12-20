@@ -137,4 +137,18 @@
 @keyframes settingsReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:950px){.settings-layout{grid-template-columns:1fr}.settings-aside{display:none}}
 @media(max-width:700px){.settings-side{position:static;width:auto;padding:16px 15px 10px;border-right:0;border-bottom:1px solid #17304b}.settings-side .brand{margin-bottom:10px}.side-caption{display:none}.back-link{padding:8px 2px}.settings-nav{display:inline-flex;width:auto;padding:9px 11px;margin:5px 3px 0 0;font-size:10px}.nav-icon{width:auto}.nav-arrow,.side-bottom{display:none}.settings-main{margin:0;padding:0 17px}.settings-header{min-height:130px}.settings-header h1{font-size:30px}.settings-header p{max-width:210px;line-height:1.6}.profile-pill{max-width:145px}.profile-pill>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settings-layout{padding:23px 0}.settings-card{padding:18px}.section-heading h2{font-size:17px}}
+
+/* Settings UX polish */
+.settings-side{background:linear-gradient(180deg,#091a2b,#071321)}
+.settings-nav{cursor:pointer;min-height:44px}
+.settings-nav:focus-visible{outline:2px solid #70c7ff;outline-offset:2px}
+.settings-content{min-width:0}
+.settings-card{transition:border-color .2s,box-shadow .2s}
+.settings-card:hover{border-color:#2b5879;box-shadow:0 16px 42px #0004}
+.settings-card input:not([type=checkbox]),.settings-card select{transition:border-color .2s,box-shadow .2s}
+.settings-card input:focus,.settings-card select:focus{border-color:#70c7ff;box-shadow:0 0 0 3px #70c7ff20;outline:0}
+.toggle-row input{width:42px;height:22px;cursor:pointer;accent-color:#70c7ff}
+.save-btn{cursor:pointer}
+@media(max-width:760px){.settings-shell{padding-bottom:20px}.settings-side{position:relative;inset:auto;width:auto;padding:16px;display:block;border-right:0;border-bottom:1px solid #17304b}.settings-side .brand{display:inline-block}.settings-side .side-caption,.settings-side .back-link,.settings-side .side-bottom{display:none}.settings-side .section-caption{display:block;margin:16px 0 9px}.settings-side .settings-nav{display:inline-flex;width:auto;margin:3px;padding:9px 11px;font-size:10px}.settings-nav .nav-arrow{display:none}.settings-main{padding:0 16px}.settings-header{gap:12px}.settings-header h1{font-size:34px}.settings-layout{display:block}.settings-aside{display:none}.settings-content{width:100%}}
+
 </style>
