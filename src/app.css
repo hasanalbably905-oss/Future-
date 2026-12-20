@@ -580,3 +580,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#24262b 0,transparent 48%),#
 .demo-pulse,.green-dot,.panel-live i,.visual-live{background:#e8e9eb!important;box-shadow:0 0 10px #ffffff55!important}
 footer,.footer{border-color:#292c32!important;color:#8d929b!important}
 @media(max-width:760px){.sidebar{background:#0d0f12!important}}
+
+
+/* Minimal AI identity mark */
+.ai-mark{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:22px;padding:0 6px;border:1px solid rgba(255,255,255,.28);border-radius:7px;background:linear-gradient(145deg,#292929,#111);color:#fff;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.8px;box-shadow:0 0 12px rgba(255,255,255,.08);vertical-align:middle}
