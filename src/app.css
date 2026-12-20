@@ -357,3 +357,93 @@ input,select,textarea{accent-color:#69c5ff}
  .game-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* FUTURE LOBBY — Thrill-inspired redesign */
+:root{--bg:#080d0b;--panel:#111a16;--line:#24352c;--muted:#8b9d91;--green:#b8f36b;--green2:#8bd94e}
+body{background:radial-gradient(ellipse at 78% -10%,#1b3827 0,transparent 34%),radial-gradient(ellipse at 12% 40%,#10251b 0,transparent 32%),#080d0b;color:#f4f8f4}
+.sidebar{width:250px;padding:27px 17px 20px;background:#0b120e;border-color:#1d3025}
+.logo span,.footer>span:first-child span{color:#b8f36b}
+.side-label{margin:34px 0 11px 12px;color:#708176;font-size:9px;letter-spacing:1.8px}
+.side-link{padding:11px 13px;border-radius:9px;color:#9aaba0;font-size:12px}
+.side-link span{color:#a2b4a5}
+.side-link:hover,.side-link.active{background:#17271d;color:#e7f8e9}
+.side-link.active{box-shadow:inset 2px 0 #b8f36b}
+.demo-note{border-color:#2b4432;background:#111d15}
+.demo-pulse,.green-dot{background:#b8f36b;box-shadow:0 0 13px #b8f36b88}
+.main-area{margin-left:250px;padding:0 38px;max-width:1720px}
+.topbar{height:76px;border-color:#1d3025}
+.crumb{color:#d5e1d8;font-size:9px;letter-spacing:1.4px}
+.crumb span{color:#607367}
+.wallet-chip{border-color:#2b4032;background:#111b14;border-radius:10px}
+.wallet-icon{background:#203b27;color:#c9ff8d}
+.avatar{background:#203b27;color:#c9ff8d}
+.outline-btn{border-color:#344a39;color:#d3e0d6}
+.primary-btn{background:#b8f36b;color:#101a0e;box-shadow:0 7px 24px #9ce85b20}
+.primary-btn:hover{background:#caff8e}
+.promo-ticker{border-bottom:1px solid #203128;background:#0d1711;color:#a8c39f}
+.ticker-label{color:#c5fa91}
+.welcome{min-height:345px;border:1px solid #263b2c;border-radius:17px;margin-top:24px;padding:0 30px;background:linear-gradient(110deg,#14251a 0%,#101b15 48%,#172b1c 100%);box-shadow:0 18px 50px #0003}
+.welcome-copy{padding:43px 0 45px}
+.overline{color:#b8f36b}
+.welcome h1{font-size:clamp(39px,4.7vw,64px);letter-spacing:-3px}
+.welcome h1 em{color:#b8f36b}
+.welcome p{color:#a0b1a5}
+.universe-art{right:5%;transform:translateY(-50%) scale(.88)}
+.universe-core{background:radial-gradient(circle at 35% 30%,#efffd8,#b8f36b 35%,#315c34 73%);box-shadow:0 0 85px #9ce85b55,inset -15px -18px 35px #07110999}
+.universe-ring,.universe-halo{border-color:#b8f36b45}
+.universe-wordmark{color:#dff7d1}
+.float-card{border-color:#35503a;background:#101c14ed}
+.float-icon{background:#29462d;color:#caff8d}
+.green-icon{background:#203c2b;color:#b8f36b}
+.universe-proof span{color:#94a99a}
+.universe-proof b{color:#d9f8c3}
+.games-section{padding:34px 0 46px}
+.section-top h2{font-size:27px;letter-spacing:-.8px}
+.section-top h2 span,.view-all span{color:#b8f36b}
+.view-all{color:#a8b9ad}
+.advertising-grid{gap:13px}
+.game-ad{border:1px solid #2c4934;background:linear-gradient(120deg,#18301f,#101b14 70%);border-radius:13px}
+.game-ad.secondary{background:linear-gradient(120deg,#1c2920,#111a14 70%);border-color:#344235}
+.game-ad h3{color:#f2faef}
+.game-ad p{color:#a5b5a9}
+.ad-cta{color:#caff8d}
+.filter-row{gap:7px;margin:20px 0 15px}
+.filter{border:1px solid #2b3d30;border-radius:8px;background:#101a13;color:#a1b1a5}
+.filter.active{border-color:#67894f;background:#1a2a1c;color:#e4f7d8}
+.filter b{color:#b8f36b}
+.game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.game-card{border:1px solid #273a2d;border-radius:13px;background:#111a14}
+.game-card:hover{border-color:#83b75c;box-shadow:0 15px 35px #0004}
+.game-image{height:160px;background:#152319}
+.game-info{padding:14px}
+.game-info h3{font-size:19px}
+.game-info p{font-size:10px;color:#91a196}
+.game-category,.keno-card .game-category{color:#b8e99b}
+.image-tag{border-color:#8bb76a66;background:#15251bdc;color:#d8ffc0}
+.purple-tag{border-color:#8bb76a66;background:#15251bdc;color:#d8ffc0}
+.play-circle{border-color:#58764d;color:#c8f59e}
+.game-card:hover .play-circle{background:#b8f36b;color:#101a0e}
+.crash-fallback{background:radial-gradient(ellipse at 65% 50%,#3c7140,#17291c 48%,#101714)}
+.rocket{color:#caff8d;text-shadow:0 0 30px #a9f46b99}
+.keno-fallback{background:radial-gradient(ellipse at 50% 40%,#355c3c,#1b2a1e 65%,#131b15)}
+.number-art i{border-color:#caff8d88;background:linear-gradient(145deg,#b8f36b,#477c3d);color:#122014}
+.vip-lounge{border:1px solid #6a8b4c;background:linear-gradient(110deg,#243c24,#131e15);border-radius:13px}
+.vip-eyebrow{color:#d5ff9e}
+.footer{border-color:#203128}
+.auth-backdrop{background:#050a07e8}
+.auth-card-modern{border-color:#3a563d;background:#111a14}
+.auth-visual{background:radial-gradient(ellipse at 48% 42%,#355b37 0,#203a27 34%,#111b14 76%);border-color:#36513a}
+.visual-brand span{color:#caff8d}
+.visual-emblem{background:linear-gradient(145deg,#e6ffc9,#8fce59);color:#142115}
+.visual-kicker{color:#caff8d}
+.visual-bottom{border-color:#8ab66c44;background:#111c14a8}
+.auth-mark{background:#b8f36b;color:#142115}
+.auth-tabs button.active{background:#253c27}
+.google-auth{border-color:#3d5640;background:#17241a}
+.auth-card input{border-color:#354b39;background:#09110b}
+.auth-card input:focus{border-color:#b8f36b;box-shadow:0 0 0 3px #b8f36b22}
+.auth-switch button,.forgot-link{color:#caff8d}
+@media(max-width:1100px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.main-area{padding:0 24px}}
+@media(max-width:760px){.sidebar{width:250px;background:#0b120e}.main-area{margin:0;padding:0 15px}.topbar{height:70px}.welcome{margin-top:15px;padding:0 18px;min-height:350px}.welcome-copy{padding:38px 0 48px}.welcome h1{font-size:48px}.universe-art{right:-135px;opacity:.27}.game-grid{grid-template-columns:1fr}.game-image{height:190px}.section-top h2{font-size:24px}}
+@media(max-width:430px){.crumb{display:none}.topbar{justify-content:space-between}.wallet-chip small{font-size:6px}.welcome h1{font-size:42px}}
