@@ -31,7 +31,7 @@
 <svelte:head><title>My Account — Future</title><meta name="description" content="Your Future account, wallet and activity."/></svelte:head>
 <main class="account-page">
   <header class="account-head">
-    <a class="brand" href="/">FUTURE<span>.</span></a>
+    <a class="brand" href="/">FUTURE</a>
     <nav><a href="/">Lobby</a><a href="/settings">Settings</a>{#if data?.isAdmin}<a href="/admin">Control center ↗</a>{/if}</nav>
   </header>
   <section class="account-hero">
@@ -63,7 +63,7 @@
       <p class="note">This list currently shows administrator wallet adjustments. Individual game rounds are not yet included in the activity ledger.</p>
     </section>
   {/if}
-  <footer>FUTURE<span>.</span> · YOUR ACCOUNT CENTER</footer>
+  <footer>FUTURE · YOUR ACCOUNT CENTER</footer>
 </main>
 
 <style>
