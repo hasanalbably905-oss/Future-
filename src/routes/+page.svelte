@@ -137,15 +137,21 @@
 <div class="app-shell">
   <aside class:mobile-open={mobileMenu} class="sidebar">
     <a class="logo" href="/">FUTURE<span>.</span></a>
-    <div class="side-label">MENU</div>
+    <div class="side-label">DISCOVER</div>
     <a class="side-link active" href="/"><span>⌂</span> Home</a>
     <a class="side-link" href="#games"><span>▦</span> All games</a>
-    <a class="side-link" href="#popular"><span>✦</span> Popular</a>
-    {#if signedIn}<a class="side-link" href="/account"><span>◉</span> My account</a>{/if}
+    <a class="side-link" href="#popular"><span>✦</span> Featured</a>
+    <a class="side-link" href="#originals"><span>◈</span> Originals</a>
+    <div class="side-label space-top">YOUR SPACE</div>
+    {#if signedIn}
+      <a class="side-link" href="/account"><span>◉</span> Wallet & account</a>
+    {:else}
+      <a class="side-link" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span>◉</span> Sign in</a>
+    {/if}
     <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
-    <div class="side-label space-top">CATEGORIES</div>
-    <a class="side-link" href="#games"><span>🚀</span> Arcade</a>
-    <a class="side-link" href="#games"><span>🎯</span> Number games</a>
+    <div class="side-label space-top">COLLECTIONS</div>
+    <a class="side-link" href="#games"><span>✧</span> Arcade</a>
+    <a class="side-link" href="#games"><span>◎</span> Number games</a>
     <div class="sidebar-bottom">
       <div class="demo-note"><span class="demo-pulse"></span><div><b>FUTURE ARCADE</b><small>Play with free credits</small></div></div>
       <div class="side-foot">FUTURE © 2026<br/>YOUR ARCADE EXPERIENCE</div>
@@ -205,7 +211,7 @@
           <div><small>NUMBER SPOTLIGHT · 02</small><h3>Your numbers. Your turn.</h3><p>Discover the Keno draw experience.</p></div><span class="ad-cta">EXPLORE ↗</span>
         </a>
       </div>
-      <div class="section-top originals-heading"><div><div class="overline">MADE FOR THE FUTURE</div><h2>Future <span>Originals.</span></h2></div><span class="view-all">EXCLUSIVE GAMES</span></div>
+      <div class="section-top originals-heading" id="originals"><div><div class="overline">MADE FOR THE FUTURE</div><h2>Future <span>Originals.</span></h2></div><span class="view-all">EXCLUSIVE GAMES</span></div>
       {#if isVip}
         <section class="vip-lounge"><div><div class="vip-eyebrow">✦ PRIVATE MEMBER AREA</div><h3>Welcome to the VIP lounge.</h3><p>Exclusive member styling, account tools and priority access are enabled for this account.</p></div><a href="/account">OPEN VIP ACCOUNT ↗</a><span class="vip-glow"></span></section>
       {/if}
