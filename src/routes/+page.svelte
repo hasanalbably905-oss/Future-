@@ -149,7 +149,7 @@
     {#if signedIn}
       <a class="side-link" href="/account"><span>◉</span> Wallet overview</a>
       <a class="side-link" href="/account"><span>↗</span> Transactions</a>
-      <a class="side-link" href="/account"><span><span class="ai-mark">AI</span></span> VIP & rewards</a>
+      <a class="side-link" href="/account"><span></span> VIP & rewards</a>
     {:else}
       <a class="side-link" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span>◉</span> Sign in</a>
     {/if}
@@ -173,7 +173,7 @@
       <div class="top-right">
         {#if signedIn}
           <a class="wallet-chip" href="/account" aria-label="Open wallet"><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>{money(balance)}</b></div><span class="wallet-chevron">↗</span></a>
-          {#if isVip}<a class="vip-badge" href="/account"><span class="ai-mark">AI</span> VIP</a>{/if}
+          {#if isVip}<a class="vip-badge" href="/account"> VIP</a>{/if}
           <a class="profile-orb" href="/settings" aria-label="Open profile settings" title="Profile settings"><span>{currentEmail.slice(0,1).toUpperCase()}</span><i></i></a>
           <button class="outline-btn" onclick={logout}>Log out</button>
         {:else}
@@ -189,11 +189,11 @@
         <h1>Play your favourites.</h1>
         <p>Discover quick games, explore new experiences and find your next favourite.</p>
       </div>
-      <div class="lobby-welcome-art" aria-hidden="true"><div class="lobby-orbit"></div><div class="lobby-orbit second"></div><div class="lobby-token"><span class="ai-mark">AI</span></div></div>
+      <div class="lobby-welcome-art" aria-hidden="true"><div class="lobby-orbit"></div><div class="lobby-orbit second"></div><div class="lobby-token"></div></div>
       <a class="lobby-feature-link" href="#originals">EXPLORE ORIGINALS <span>↗</span></a>
     </section>
     <nav class="lobby-categories" aria-label="Game categories">
-      <button class:selected={gameCategory === 'All'} onclick={() => gameCategory = 'All'}><span class="ai-mark">AI</span> All games</button>
+      <button class:selected={gameCategory === 'All'} onclick={() => gameCategory = 'All'}> All games</button>
       <button class:selected={gameCategory === 'Originals'} onclick={() => gameCategory = 'Originals'}>◈ Originals</button>
       <button class:selected={gameCategory === 'Popular'} onclick={() => gameCategory = 'Popular'}>🔥 Popular</button>
       <button class:selected={gameCategory === 'Arcade'} onclick={() => gameCategory = 'Arcade'}>▦ Arcade</button>
@@ -214,7 +214,7 @@
       </div>
       <div class="section-top originals-heading" id="originals"><div><div class="overline">MADE FOR THE FUTURE</div><h2>Future <span>Originals.</span></h2></div><span class="view-all">EXCLUSIVE GAMES</span></div>
       {#if isVip}
-        <section class="vip-lounge"><div><div class="vip-eyebrow"><span class="ai-mark">AI</span> PRIVATE MEMBER AREA</div><h3>Welcome to the VIP lounge.</h3><p>Exclusive member styling, account tools and priority access are enabled for this account.</p></div><a href="/account">OPEN VIP ACCOUNT ↗</a><span class="vip-glow"></span></section>
+        <section class="vip-lounge"><div><div class="vip-eyebrow"> PRIVATE MEMBER AREA</div><h3>Welcome to the VIP lounge.</h3><p>Exclusive member styling, account tools and priority access are enabled for this account.</p></div><a href="/account">OPEN VIP ACCOUNT ↗</a><span class="vip-glow"></span></section>
       {/if}
       <div class="filter-row"><button class:active={gameCategory === 'All'} class="filter" onclick={() => gameCategory = 'All'}>All games <b>05</b></button><button class:active={gameCategory === 'Arcade'} class="filter" onclick={() => gameCategory = 'Arcade'}>Arcade</button><button class:active={gameCategory === 'Numbers'} class="filter" onclick={() => gameCategory = 'Numbers'}>Numbers</button><button class:active={gameCategory === 'Popular'} class="filter" onclick={() => gameCategory = 'Popular'}>Featured</button></div>
       <div class="game-grid" id="popular">
@@ -252,13 +252,13 @@
       <section class="auth-visual" aria-label="Future arcade">
         <div class="visual-orbit visual-orbit-a"></div><div class="visual-orbit visual-orbit-b"></div>
         <div class="visual-brand">FUTURE</div>
-        <div class="visual-center"><div class="visual-emblem"><span class="ai-mark">AI</span></div><div class="visual-kicker">THE ARCADE EXPERIENCE</div><h2>Make your<br/>next move.</h2><p>One account. A whole new world of play.</p></div>
+        <div class="visual-center"><div class="visual-emblem"></div><div class="visual-kicker">THE ARCADE EXPERIENCE</div><h2>Make your<br/>next move.</h2><p>One account. A whole new world of play.</p></div>
         <div class="visual-bottom"><span class="visual-live"></span><div><b>PLAY YOUR WAY</b><small>Explore games with complimentary credits</small></div></div>
         <div class="visual-decoration">FUTURE / 2026</div>
       </section>
       <section class="auth-content">
       <div class="auth-top"><a class="logo" href="/">FUTURE</a><span class="secure-label"><i></i> SECURE ACCESS</span></div>
-      <div class="auth-mark"><span class="ai-mark">AI</span></div>
+      <div class="auth-mark"></div>
       <div class="overline centered">YOUR NEXT SESSION STARTS HERE</div>
       <h2 id="auth-title">{authMode === 'login' ? 'Welcome back.' : authMode === 'register' ? 'Create your account.' : authMode === 'forgot' ? 'Reset your password.' : 'Choose a new password.'}</h2>
       <p class="auth-desc">{authMode === 'login' ? 'Sign in to pick up where you left off.' : authMode === 'register' ? 'Create an account and enter the Future arcade.' : authMode === 'forgot' ? 'We’ll email you a secure password reset link.' : 'Your new password must be at least 8 characters.'}</p>
