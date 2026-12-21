@@ -244,7 +244,7 @@
         <button class="wallet-back-button" onclick={() => chooseTab('overview')}>Back to wallet overview</button>
       </section>
     {/if}
-    <footer class="wallet-footer"><span>FUTURE</span><span>DEMO CREDITS HAVE NO CASH VALUE</span><a href="/settings">Account settings</a></footer>
+    <footer class="wallet-footer"><span>FUTURE</span><span>DEMO CREDITS HAVE NO CASH VALUE</span><span class="wallet-credit">Dev by : Yahya</span><a href="/settings">Account settings</a></footer>
   </main>
 
   <nav class="wallet-mobile-nav" aria-label="Main navigation">
