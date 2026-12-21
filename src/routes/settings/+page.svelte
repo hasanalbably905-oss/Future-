@@ -1,16 +1,16 @@
 <script>
   import { onMount } from 'svelte';
   let active = 'account', email = '—', joined = '—', isVip = false;
-  let language = 'English', sounds = true, showActivity = false;
+  let language = 'English', sounds = true, showActivity = false, theme = 'Dark', currency = 'USD', hideRestricted = true, displayCryptoCash = true;
   let currentPassword = '', newPassword = '', confirmPassword = '';
   let transactionHistory = [], notice = '', busy = false;
   const sections = [
-    {id:'account',icon:'◉',name:'Account',desc:'Profile details and membership'},
+    {id:'account',icon:'◉',name:'Account Details',desc:'Profile details and membership'},
+    {id:'statistics',icon:'▥',name:'Statistics',desc:'Your account overview'},
     {id:'preferences',icon:'⚙',name:'Preferences',desc:'Personalize your Future experience'},
     {id:'privacy',icon:'◇',name:'Privacy',desc:'Manage your activity visibility'},
     {id:'security',icon:'⌑',name:'Security',desc:'Password and account protection'},
     {id:'verification',icon:'✓',name:'Verification',desc:'Account verification status'},
-    {id:'statistics',icon:'▥',name:'Statistics',desc:'Your account overview'},
     {id:'transactions',icon:'↕',name:'Transactions',desc:'Your wallet activity'}
   ];
   onMount(async () => {
@@ -29,10 +29,14 @@
       language = saved.language || 'English';
       sounds = saved.sounds !== false;
       showActivity = saved.showActivity === true;
+      theme = saved.theme || 'Dark';
+      currency = saved.currency || 'USD';
+      hideRestricted = saved.hideRestricted !== false;
+      displayCryptoCash = saved.displayCryptoCash !== false;
     } catch {}
   });
   function savePreferences() {
-    localStorage.setItem('future-preferences',JSON.stringify({language,sounds,showActivity}));
+    localStorage.setItem('future-preferences',JSON.stringify({language,sounds,showActivity,theme,currency,hideRestricted,displayCryptoCash}));
     notice='Your preferences were saved on this device.';
   }
   async function changePassword(event) {
@@ -85,8 +89,12 @@
             <a class="account-link" href="/account">Open account dashboard ↗</a>
           </div>
         {:else if active==='preferences'}
-          <div class="settings-card"><h3>Experience preferences</h3><p class="card-help">Choose how Future behaves on this device.</p>
+          <div class="settings-card"><h3>Preferences</h3><p class="card-help">Customize the appearance and display of your Future account.</p>
+            <label class="field-label" for="theme">THEME</label><select id="theme" bind:value={theme}><option>Dark</option><option>Light</option><option>System</option></select>
+            <label class="field-label" for="currency">DISPLAY CURRENCY</label><select id="currency" bind:value={currency}><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="IQD">IQD — Iraqi Dinar</option></select>
             <label class="field-label" for="language">LANGUAGE</label><select id="language" bind:value={language}><option>English</option><option>العربية</option></select>
+            <div class="toggle-row"><div><b>Hide restricted content</b><small>Hide games unavailable in your region.</small></div><input type="checkbox" bind:checked={hideRestricted}/></div>
+            <div class="toggle-row"><div><b>Display crypto in cash</b><small>Show supported balances as an estimated cash value.</small></div><input type="checkbox" bind:checked={displayCryptoCash}/></div>
             <div class="toggle-row"><div><b>Game sounds</b><small>Allow sound effects during games.</small></div><input type="checkbox" bind:checked={sounds}/></div>
             <button class="save-btn" onclick={savePreferences}>Save preferences <span>→</span></button>
           </div>
