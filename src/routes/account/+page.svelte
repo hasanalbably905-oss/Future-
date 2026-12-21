@@ -90,4 +90,33 @@
 .balance-actions{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff13;margin-top:16px;padding-top:11px;color:#8c9b87;font-size:8px}
 .balance-actions a{color:#8ceee2;text-decoration:none;font-weight:850}.balance-actions a b{font-size:13px;margin-left:4px}.balance-actions i{font-style:normal;color:#35d7c5;padding:0 4px}
 @media(max-width:700px){.stat-grid{grid-template-columns:1fr}.balance-card{min-height:170px}.profile-card{min-height:180px}}
+
+:global(.account-page){min-height:100vh!important;padding:0 clamp(16px,5vw,76px) 45px!important;background:#101010!important;color:#eee!important;font-family:Manrope,Arial,sans-serif!important}
+:global(.account-head){height:76px!important;background:transparent!important;border-bottom:1px solid #303030!important}
+:global(.account-head .brand){font:700 19px 'Space Grotesk',sans-serif!important;letter-spacing:.16em!important;color:#eee!important}
+:global(.account-head nav){display:flex!important;gap:22px!important}
+:global(.account-head nav a){font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important;color:#999!important}
+:global(.account-head nav a:hover){color:#fff!important}
+:global(.account-hero){max-width:1300px!important;margin:48px auto 22px!important;padding:0 0 22px!important;border-bottom:1px solid #333!important;background:transparent!important}
+:global(.account-hero .eyebrow),:global(.account-page .eyebrow){font:9px 'DM Mono',monospace!important;letter-spacing:.12em!important;color:#888!important}
+:global(.account-hero h1){font:600 clamp(42px,6vw,68px) 'Space Grotesk',sans-serif!important;letter-spacing:-.07em!important;color:#eee!important}
+:global(.account-hero h1 span){color:#777!important}
+:global(.account-hero p){font-size:11px!important;color:#999!important}
+:global(.member-seal),:global(.vip-seal),:global(.profile-card),:global(.profile-editor),:global(.vip-panel){background:#171717!important;border:1px solid #383838!important;border-radius:0!important;box-shadow:none!important;color:#eee!important}
+:global(.member-seal),:global(.vip-seal){padding:12px!important;font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+:global(.profile-card){max-width:1300px!important;margin:0 auto 14px!important;padding:19px!important}
+:global(.profile-card .avatar){border-radius:50%!important;background:#262626!important;border:1px solid #555!important;color:#eee!important}
+:global(.profile-card .identity b){font:600 16px 'Space Grotesk',sans-serif!important;color:#eee!important}
+:global(.profile-card .identity small){font-size:9px!important;color:#888!important}
+:global(.profile-card .vip-tag),:global(.profile-card .standard-tag){background:#252525!important;border:1px solid #555!important;border-radius:0!important;color:#ddd!important;font:8px 'DM Mono',monospace!important}
+:global(.profile-editor){max-width:1300px!important;margin:0 auto 14px!important;padding:22px!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:30px!important}
+:global(.profile-editor h2),:global(.vip-panel h2){font:600 23px 'Space Grotesk',sans-serif!important;color:#eee!important}
+:global(.profile-editor p),:global(.vip-panel p){font-size:11px!important;line-height:1.8!important;color:#999!important}
+:global(.profile-editor form){display:grid!important;gap:9px!important}
+:global(.profile-editor label){font:9px 'DM Mono',monospace!important;color:#999!important}
+:global(.profile-editor input){height:43px!important;background:#101010!important;border:1px solid #444!important;border-radius:0!important;color:#eee!important;padding:0 12px!important}
+:global(.profile-editor button),:global(.vip-panel>a){min-height:42px!important;padding:0 14px!important;background:#e5e5df!important;border:1px solid #e5e5df!important;border-radius:0!important;color:#111!important;font:700 9px 'DM Mono',monospace!important}
+:global(.vip-panel){max-width:1300px!important;margin:14px auto!important;padding:20px!important}
+:global(.account-page footer){max-width:1300px!important;margin:30px auto 0!important;padding-top:18px!important;border-top:1px solid #333!important;color:#777!important;font:8px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+@media(max-width:760px){:global(.account-page){padding:0 14px 32px!important}:global(.account-head){height:64px!important}:global(.account-head nav){gap:10px!important}:global(.account-head nav a){font-size:8px!important}:global(.account-hero){margin-top:30px!important;align-items:flex-start!important;gap:14px!important}:global(.profile-editor){grid-template-columns:1fr!important;gap:16px!important}:global(.profile-card){align-items:flex-start!important;flex-wrap:wrap!important}}
 </style>
