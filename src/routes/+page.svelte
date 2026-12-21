@@ -144,7 +144,7 @@
     <a class="side-link active" href="/"><span>⌂</span> Home</a>
     <a class="side-link" href="#games"><span>▦</span> All games</a>
     <a class="side-link" href="#popular"><span>↗</span> Popular games</a>
-    <a class="side-link" href="#originals"><span>◈</span> Future Originals</a>
+    <a class="side-link" href="#originals"><span>◈</span> Originals</a>
     <div class="side-label space-top">YOUR ACCOUNT</div>
     {#if signedIn}
       <a class="side-link" href="/wallet"><span>◉</span> Wallet</a>
@@ -167,7 +167,7 @@
     <header class="topbar">
       <button class="mobile-menu" aria-label="Open menu" onclick={() => mobileMenu = !mobileMenu}>☰</button>
       <div class="topbar-left">
-        <div class="crumb">FUTURE <span>/</span> LOBBY</div>
+        <div class="lobby-top-links"><div class="lobby-mode-switch"><a class="active" href="/">CASINO</a><span>SPORTSBOOK <i>COMING SOON</i></span></div><div class="crumb">FUTURE <span>/</span> LOBBY</div></div>
         <label class="lobby-search" aria-label="Search games"><span>⌕</span><input bind:value={gameSearch} placeholder="Search games..." /></label>
       </div>
       <div class="top-right">
@@ -185,9 +185,9 @@
 
     <section class="lobby-welcome">
       <div class="lobby-welcome-copy">
-        <div class="overline"><span class="green-dot"></span> WELCOME TO FUTURE ORIGINALS</div>
-        <h1>Play your favourites.</h1>
-        <p>Discover quick games, explore new experiences and find your next favourite.</p>
+        <div class="overline"><span class="green-dot"></span> WELCOME TO FUTURE CASINO</div>
+        <h1>Find your next favourite.</h1>
+        <p>Explore Originals, discover popular games and enjoy the Future arcade.</p>
       </div>
       <div class="lobby-welcome-art" aria-hidden="true"><div class="lobby-orbit"></div><div class="lobby-orbit second"></div><div class="lobby-token"></div></div>
       <a class="lobby-feature-link" href="#originals">EXPLORE ORIGINALS <span>↗</span></a>
@@ -245,7 +245,7 @@
     <footer class="footer"><span>FUTURE</span><span>NO CASH VALUE · NO DEPOSITS OR WITHDRAWALS</span><span>BUILT FOR THE NEXT GENERATION</span></footer>
   </main>
 
-  <nav class="thrill-mobile-nav" aria-label="Main navigation">
+  <nav class="future-mobile-nav" aria-label="Main navigation">
     <button onclick={() => mobileMenu = true}><span>☰</span><small>Menu</small></button>
     <a class="current" href="/"><span>⌂</span><small>Casino</small></a>
     <a href="/wallet"><span>▣</span><small>Wallet</small></a>
