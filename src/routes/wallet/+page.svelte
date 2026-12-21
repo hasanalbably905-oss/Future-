@@ -182,6 +182,13 @@
     {/if}
     <footer class="wallet-footer"><span>FUTURE</span><span>DEMO CREDITS HAVE NO CASH VALUE</span><a href="/settings">Account settings</a></footer>
   </main>
+
+  <nav class="wallet-mobile-nav" aria-label="Main navigation">
+    <a href="/"><span>⌂</span><small>Casino</small></a>
+    <a class="active" href="/wallet"><span>▣</span><small>Wallet</small></a>
+    <a href="/account"><span>◇</span><small>Account</small></a>
+    <a href="/settings"><span>⚙</span><small>Settings</small></a>
+  </nav>
 </div>
 
 <style>
@@ -213,5 +220,6 @@
 .wallet-action-panel{max-width:620px;margin:24px auto;text-align:center;padding:35px}.wallet-action-icon{width:54px;height:54px;margin:0 auto 18px;display:grid;place-items:center;border-radius:15px;background:#25484b;color:#6be8d5;font-size:25px}.wallet-action-panel h2{font-size:25px;margin:9px 0}.wallet-action-panel>p{font-size:11px;color:#9aa8b7;line-height:1.7}.demo-disabled{display:flex;flex-direction:column;gap:6px;margin:20px 0;padding:15px;border:1px solid #6b5940;border-radius:9px;background:#30291f;text-align:left}.demo-disabled b{font-size:11px;color:#f3d6a7}.demo-disabled span{font-size:10px;line-height:1.7;color:#c5b69e}.wallet-disabled-button{width:100%;padding:13px;border:0;border-radius:8px;background:linear-gradient(110deg,#43dfc8,#2bb8ba);color:#09211e;font-size:11px;font-weight:900;cursor:pointer}.wallet-back-button{margin-top:14px;border:0;background:none;color:#a7b4c1;font-size:10px;cursor:pointer}
 .wallet-loading{margin-top:25px;padding:30px;text-align:center;color:#a3b0be}.wallet-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:35px;padding:18px 0;border-top:1px solid #2b3441;color:#788898;font-size:8px;letter-spacing:1px}.wallet-footer span:first-child{color:#e8eff5;font-weight:950;font-size:13px}.wallet-footer a{color:#53dcc9;text-decoration:none}
 @media(max-width:950px){.wallet-main{padding:0 22px}.wallet-overview-grid{grid-template-columns:1fr}}
-@media(max-width:720px){.wallet-sidebar{position:relative;inset:auto;width:auto;padding:15px 14px;display:flex;flex-direction:row;align-items:center;gap:8px;overflow-x:auto;border-right:0;border-bottom:1px solid #2b3441}.wallet-brand{font-size:20px;margin-right:9px}.wallet-nav-label,.wallet-sidebar-bottom{display:none}.wallet-nav{flex:none;padding:9px 10px;font-size:10px;gap:6px}.wallet-nav span{display:inline}.wallet-main{margin:0;padding:0 14px}.wallet-header{height:58px}.wallet-title-row{align-items:flex-start;flex-direction:column;padding:24px 0 18px}.wallet-title-row h1{font-size:30px}.wallet-total{width:100%}.wallet-tabs{gap:2px}.wallet-tabs button{padding:9px 10px;font-size:9px}.wallet-panel{padding:16px}.wallet-balance-card>strong{font-size:30px}.wallet-footer{flex-wrap:wrap;justify-content:center;text-align:center}.wallet-action-panel{margin:18px auto;padding:24px 17px}}
+.wallet-mobile-nav{display:none}
+@media(max-width:720px){.wallet-mobile-nav{position:fixed;z-index:30;inset:auto 0 0;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #35434f;background:#151d27f5;backdrop-filter:blur(16px)}.wallet-mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px;color:#92a2b1;text-decoration:none;font-size:17px}.wallet-mobile-nav a small{font-size:8px}.wallet-mobile-nav a.active{color:#5ce3d0}.wallet-page{padding-bottom:70px}.wallet-sidebar{position:relative;inset:auto;width:auto;padding:15px 14px;display:flex;flex-direction:row;align-items:center;gap:8px;overflow-x:auto;border-right:0;border-bottom:1px solid #2b3441}.wallet-brand{font-size:20px;margin-right:9px}.wallet-nav-label,.wallet-sidebar-bottom{display:none}.wallet-nav{flex:none;padding:9px 10px;font-size:10px;gap:6px}.wallet-nav span{display:inline}.wallet-main{margin:0;padding:0 14px}.wallet-header{height:58px}.wallet-title-row{align-items:flex-start;flex-direction:column;padding:24px 0 18px}.wallet-title-row h1{font-size:30px}.wallet-total{width:100%}.wallet-tabs{gap:2px}.wallet-tabs button{padding:9px 10px;font-size:9px}.wallet-panel{padding:16px}.wallet-balance-card>strong{font-size:30px}.wallet-footer{flex-wrap:wrap;justify-content:center;text-align:center}.wallet-action-panel{margin:18px auto;padding:24px 17px}}
 </style>
