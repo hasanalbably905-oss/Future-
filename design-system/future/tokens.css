@@ -1,0 +1,21 @@
+:root {
+  color-scheme: dark;
+  --bg: #090912;
+  --surface: #11111d;
+  --surface-2: #181827;
+  --surface-3: #202036;
+  --line: #302b49;
+  --text: #f7f5ff;
+  --muted: #a1a1b5;
+  --muted-2: #77778f;
+  --accent: #8b5cf6;
+  --accent-2: #a78bfa;
+  --accent-hot: #f43f5e;
+  --accent-cyan: #22d3ee;
+  --success: #4ade80;
+  --danger: #fb7185;
+  --radius-card: 15px;
+  --radius-control: 10px;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+}
