@@ -142,7 +142,7 @@
 <svelte:head>
   <title>Future — Play your next move</title>
   <meta name="description" content="Future is a modern demo arcade. Play with complimentary credits." />
-  <meta name="theme-color" content="#101116" />
+  <meta name="theme-color" content="#090912" />
 </svelte:head>
 
 <div class="future-app">
