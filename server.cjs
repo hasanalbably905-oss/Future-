@@ -109,6 +109,7 @@ const minesRounds = new Map();
 async function createSession(email) {
   const token = crypto.randomBytes(32).toString('hex');
   await db.createSession(token, email, Date.now() + SESSION_TTL_MS);
+  await db.getPlayerWallets(email);
   return token;
 }
 
