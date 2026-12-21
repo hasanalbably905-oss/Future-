@@ -147,13 +147,13 @@
     <a class="side-link" href="#originals"><span>◈</span> Future Originals</a>
     <div class="side-label space-top">YOUR ACCOUNT</div>
     {#if signedIn}
-      <a class="side-link" href="/account"><span>◉</span> Wallet overview</a>
-      <a class="side-link" href="/account"><span>↗</span> Transactions</a>
+      <a class="side-link" href="/wallet"><span>◉</span> Wallet</a>
+      <a class="side-link" href="/wallet?tab=transactions"><span>↗</span> Transactions</a>
       <a class="side-link" href="/account"><span></span> VIP & rewards</a>
     {:else}
       <a class="side-link" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span>◉</span> Sign in</a>
     {/if}
-    <div class="side-label space-top">DISCOVER</div>
+    <div class="side-label space-top">DISCOVER</div>\n    <a class="side-link" href="/wallet"><span>＄</span> Wallet & balances</a>
     <a class="side-link" href="#games"><span>♧</span> Arcade</a>
     <a class="side-link" href="#games"><span>◎</span> Number games</a>
     <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
@@ -172,7 +172,7 @@
       </div>
       <div class="top-right">
         {#if signedIn}
-          <a class="wallet-chip" href="/account" aria-label="Open wallet"><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>{money(balance)}</b></div><span class="wallet-chevron">↗</span></a>
+          <a class="wallet-chip" href="/wallet" aria-label="Open wallet"><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>{money(balance)}</b></div><span class="wallet-chevron">↗</span></a>
           {#if isVip}<a class="vip-badge" href="/account"> VIP</a>{/if}
           <a class="profile-orb" href="/settings" aria-label="Open profile settings" title="Profile settings"><span>{currentEmail.slice(0,1).toUpperCase()}</span><i></i></a>
           <button class="outline-btn" onclick={logout}>Log out</button>
