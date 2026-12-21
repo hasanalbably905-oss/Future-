@@ -52,6 +52,9 @@ async function init() {
   const { Pool } = require('pg');
   pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
   await pool.query("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), provider TEXT NOT NULL DEFAULT 'email', password_updated_at TIMESTAMPTZ, display_name TEXT NOT NULL DEFAULT ''); ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT NOT NULL DEFAULT ''; CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS sessions_email_idx ON sessions(email); CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at); CREATE TABLE IF NOT EXISTS password_reset_tokens (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL); CREATE TABLE IF NOT EXISTS demo_wallets (email TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE, balance NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (balance >= 0)); CREATE TABLE IF NOT EXISTS contact_messages (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, name TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE TABLE IF NOT EXISTS admin_wallet_transactions (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, admin_username TEXT NOT NULL, action TEXT NOT NULL, amount NUMERIC(14,2) NOT NULL, old_balance NUMERIC(14,2) NOT NULL, new_balance NUMERIC(14,2) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());");
+
+  await pool.query("CREATE TABLE IF NOT EXISTS player_currency_wallets (email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, currency TEXT NOT NULL, address TEXT NOT NULL UNIQUE, balance NUMERIC(30,12) NOT NULL DEFAULT 0 CHECK (balance >= 0), created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(email,currency)); CREATE TABLE IF NOT EXISTS player_currency_transfers (id BIGSERIAL PRIMARY KEY, sender_email TEXT NOT NULL REFERENCES users(email), receiver_email TEXT NOT NULL REFERENCES users(email), currency TEXT NOT NULL, amount NUMERIC(30,12) NOT NULL CHECK (amount > 0), wallet_address TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS player_currency_transfers_sender_idx ON player_currency_transfers(sender_email,created_at DESC); CREATE INDEX IF NOT EXISTS player_currency_transfers_receiver_idx ON player_currency_transfers(receiver_email,created_at DESC)");
+
   // Import existing JSON accounts and demo balances once; ON CONFLICT keeps this safe on every restart.
   const oldUsers = readLegacyJson('users.json');
   for (const [email, record] of Object.entries(oldUsers)) {
@@ -229,4 +232,74 @@ async function cleanup() {
   if(!pool){const n=Date.now();for(const [k,v] of Object.entries(fallback.sessions))if(v.expires<n)delete fallback.sessions[k];for(const [k,v] of Object.entries(fallback.resetTokens))if(v.expires<n)delete fallback.resetTokens[k];saveFallback();return;}
   await pool.query('DELETE FROM sessions WHERE expires_at<NOW()');await pool.query('DELETE FROM password_reset_tokens WHERE expires_at<NOW()');
 }
-module.exports={init,getUser,createUser,updateProfile,updatePassword,createSession,getSession,deleteSession,deleteSessionsByEmail,createResetToken,getResetToken,deleteResetToken,deleteResetTokensByEmail,getBalance,debit,credit,adminOverview,adminListUsers,adminAdjustBalance,adminListTransactions,addContact,cleanup};
+
+const PLAYER_CURRENCIES = ['USDT','BTC','ETH','USDC','SOL','BNB','TRX','LTC'];
+function newWalletAddress(currency) { return 'FUT-' + currency + '-' + crypto.randomBytes(16).toString('hex').toUpperCase(); }
+async function ensurePlayerWallets(email) {
+  if (!pool) {
+    fallback.assetWallets ||= {};
+    for (const currency of PLAYER_CURRENCIES) {
+      const key = email + ':' + currency;
+      if (!fallback.assetWallets[key]) fallback.assetWallets[key] = { email, currency, address: newWalletAddress(currency), balance: 0, createdAt: new Date().toISOString() };
+    }
+    saveFallback();
+    return;
+  }
+  for (const currency of PLAYER_CURRENCIES) {
+    await pool.query('INSERT INTO player_currency_wallets(email,currency,address,balance) VALUES($1,$2,$3,0) ON CONFLICT(email,currency) DO NOTHING', [email,currency,newWalletAddress(currency)]);
+  }
+}
+async function getPlayerWallets(email) {
+  await ensurePlayerWallets(email);
+  if (!pool) return PLAYER_CURRENCIES.map(currency => { const w=fallback.assetWallets[email+':'+currency]; return { currency, address:w.address, balance:Number(w.balance)||0 }; });
+  const {rows}=await pool.query('SELECT currency,address,balance::text AS balance FROM player_currency_wallets WHERE email=$1 ORDER BY array_position($2::text[],currency)',[email,PLAYER_CURRENCIES]);
+  return rows.map(w=>({...w,balance:Number(w.balance)}));
+}
+async function listPlayerTransfers(email) {
+  if (!pool) return (fallback.assetTransfers||[]).filter(t=>t.senderEmail===email||t.receiverEmail===email).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,100).map(t=>({...t,direction:t.senderEmail===email?'sent':'received'}));
+  const {rows}=await pool.query('SELECT id,sender_email AS "senderEmail",receiver_email AS "receiverEmail",currency,amount::text AS amount,wallet_address AS address,created_at AS "createdAt" FROM player_currency_transfers WHERE sender_email=$1 OR receiver_email=$1 ORDER BY created_at DESC LIMIT 100',[email]);
+  return rows.map(t=>({...t,amount:Number(t.amount),direction:t.senderEmail===email?'sent':'received'}));
+}
+async function transferPlayerCurrency(senderEmail,address,currency,amount) {
+  currency=String(currency||'').toUpperCase();
+  if (!PLAYER_CURRENCIES.includes(currency) || !Number.isFinite(amount) || amount<=0 || amount>=1e18 || Math.round(amount*1e8)!==amount*1e8) throw new Error('Enter a valid currency and amount (up to 8 decimal places).');
+  if (!pool) {
+    await ensurePlayerWallets(senderEmail);
+    const receiverEntry=Object.values(fallback.assetWallets||{}).find(w=>w.address===address && w.currency===currency);
+    if(!receiverEntry) throw new Error('Wallet address not found for this currency.');
+    if(receiverEntry.email===senderEmail) throw new Error('You cannot transfer to your own wallet.');
+    const sender=fallback.assetWallets[senderEmail+':'+currency];
+    if(!sender || Number(sender.balance)+1e-12<amount) throw new Error('Insufficient '+currency+' balance.');
+    sender.balance=Number((Number(sender.balance)-amount).toFixed(8));
+    receiverEntry.balance=Number((Number(receiverEntry.balance)+amount).toFixed(8));
+    const transfer={id:crypto.randomBytes(8).toString('hex'),senderEmail,receiverEmail:receiverEntry.email,currency,amount,address,createdAt:new Date().toISOString()};
+    fallback.assetTransfers ||= [];
+    fallback.assetTransfers.unshift(transfer);
+    fallback.assetTransfers=fallback.assetTransfers.slice(0,5000);
+    saveFallback();
+    return {ok:true,currency,amount,senderBalance:sender.balance,receiverEmail:receiverEntry.email};
+  }
+  const client=await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('INSERT INTO player_currency_wallets(email,currency,address,balance) VALUES($1,$2,$3,0) ON CONFLICT(email,currency) DO NOTHING',[senderEmail,currency,newWalletAddress(currency)]);
+    const target=await client.query('SELECT email,address FROM player_currency_wallets WHERE address=$1 AND currency=$2',[String(address||''),currency]);
+    if(!target.rowCount) throw new Error('Wallet address not found for this currency.');
+    const receiverEmail=target.rows[0].email;
+    if(receiverEmail===senderEmail) throw new Error('You cannot transfer to your own wallet.');
+    await client.query('INSERT INTO player_currency_wallets(email,currency,address,balance) VALUES($1,$2,$3,0) ON CONFLICT(email,currency) DO NOTHING',[receiverEmail,currency,newWalletAddress(currency)]);
+    const emails=[senderEmail,receiverEmail].sort();
+    const locked=await client.query('SELECT email,balance FROM player_currency_wallets WHERE currency=$1 AND email=ANY($2::text[]) ORDER BY email FOR UPDATE',[currency,emails]);
+    const sender=locked.rows.find(r=>r.email===senderEmail);
+    if(!sender || Number(sender.balance)<amount) throw new Error('Insufficient '+currency+' balance.');
+    await client.query('UPDATE player_currency_wallets SET balance=balance-$3 WHERE email=$1 AND currency=$2',[senderEmail,currency,amount.toFixed(8)]);
+    const credited=await client.query('UPDATE player_currency_wallets SET balance=balance+$3 WHERE email=$1 AND currency=$2 RETURNING balance::text AS balance',[receiverEmail,currency,amount.toFixed(8)]);
+    await client.query('INSERT INTO player_currency_transfers(sender_email,receiver_email,currency,amount,wallet_address) VALUES($1,$2,$3,$4,$5)',[senderEmail,receiverEmail,currency,amount.toFixed(8),address]);
+    await client.query('COMMIT');
+    const remaining=await client.query('SELECT balance::text AS balance FROM player_currency_wallets WHERE email=$1 AND currency=$2',[senderEmail,currency]);
+    return {ok:true,currency,amount,senderBalance:Number(remaining.rows[0].balance),receiverEmail};
+  } catch(error) { await client.query('ROLLBACK'); throw error; }
+  finally { client.release(); }
+}
+
+module.exports={getPlayerWallets,listPlayerTransfers,transferPlayerCurrency,init,getUser,createUser,updateProfile,updatePassword,createSession,getSession,deleteSession,deleteSessionsByEmail,createResetToken,getResetToken,deleteResetToken,deleteResetTokensByEmail,getBalance,debit,credit,adminOverview,adminListUsers,adminAdjustBalance,adminListTransactions,addContact,cleanup};

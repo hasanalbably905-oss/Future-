@@ -109,6 +109,7 @@ const minesRounds = new Map();
 async function createSession(email) {
   const token = crypto.randomBytes(32).toString('hex');
   await db.createSession(token, email, Date.now() + SESSION_TTL_MS);
+  await db.getPlayerWallets(email);
   return token;
 }
 
@@ -453,8 +454,20 @@ const server = http.createServer(async (req, res) => {
       }
 
       case 'GET /api/wallet': {
-        if (!session) return sendJson(res, 401, { error: 'سجّل الدخول أولاً' });
-        return sendJson(res, 200, { balance: await db.getBalance(session.email), currency: 'USD', mode: 'demo' });
+        if (!session) return sendJson(res, 401, { error: 'Please sign in first.' });
+        const [assets, transfers] = await Promise.all([db.getPlayerWallets(session.email), db.listPlayerTransfers(session.email)]);
+        return sendJson(res, 200, { balance: await db.getBalance(session.email), currency: 'USD', mode: 'demo', assets, transfers });
+      }
+
+      case 'POST /api/wallet/transfer': {
+        if (!session) return sendJson(res, 401, { error: 'Please sign in first.' });
+        const body = await readJson(req);
+        const currency = typeof body.currency === 'string' ? body.currency.toUpperCase() : '';
+        const address = cleanText(body.address, 100);
+        const amount = Number(body.amount);
+        if (!address || !Number.isFinite(amount)) return sendJson(res, 400, { error: 'Enter a valid recipient wallet address and amount.' });
+        const result = await db.transferPlayerCurrency(session.email, address, currency, amount);
+        return sendJson(res, 200, result);
       }
 
       case 'GET /api/games/crash/status': {
