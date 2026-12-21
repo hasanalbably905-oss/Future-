@@ -9,44 +9,126 @@ async function cashout(){if(!active||busy||safe<1)return;busy=true;try{const r=a
 onMount(load);
 </script>
 <svelte:head><title>Mines — Future</title><meta name="theme-color" content="#07131d"/></svelte:head>
-<main class="game"><header><a href="/" class="logo">FUTURE</a><div class="balance"><small>DEMO BALANCE</small><b>{money(balance)}</b></div><a href="/">← Lobby</a></header>
+<main class="game"><header><a href="/" class="logo">FUTURE<span class="logo-reg">®</span></a><nav class="game-nav-links"><a href="/">← ALL GAMES</a><span>FUTURE ARCADE / DEMO</span></nav></header>
 <div class="heading"><div><small>FUTURE ORIGINALS / STRATEGY</small><h1>Mines<span>.</span></h1><p>Reveal safe tiles. Avoid the mines. Cash out whenever you want.</p></div><span class="tag">25 TILES</span></div>
 <div class="layout"><section class="board"><div class="boardtop"><span>SAFE TILES <b>{safe}</b></span><span>MINES <b>{mineCount}</b></span></div><div class="tiles">{#each tiles as tile}<button class="tile" aria-label={tile.state==='safe'?'Safe gem':tile.state==='mine'?'Mine bomb':'Hidden tile'} class:opened={tile.state!=='hidden'} class:safe={tile.state==='safe'} class:mine={tile.state==='mine'} class:exploded={tile.state==='mine' && tile.i===explodedIndex} disabled={!active||busy||tile.state!=='hidden'} onclick={()=>reveal(tile.i)}>{#if tile.state==='safe'}<svg class="safe-gem" viewBox="0 0 64 64" role="img" aria-label="Safe tile"><path d="M32 5 55 24 32 59 9 24Z" fill="#22c987" stroke="#a3ffd9" stroke-width="3" stroke-linejoin="round"/><path d="m9 24 23 4 23-4M32 28v31" fill="none" stroke="#d4ffec" stroke-width="2" opacity=".8"/><path d="m23 20 9-10 9 10" fill="none" stroke="#eafff5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>{:else if tile.state==='mine'}{#if tile.i===explodedIndex}<svg class="bomb-icon explosion" viewBox="0 0 64 64" aria-label="Exploded bomb"><path class="blast" d="M32 1 38 14 51 7 49 22 64 25 52 35 61 48 45 48 40 63 30 51 18 62 16 46 1 42 13 31 3 19 20 18 22 3Z"/><circle cx="32" cy="33" r="13" fill="#a81432"/><path d="M26 26l12 14M38 26 26 40" stroke="#ffe8ec" stroke-width="4" stroke-linecap="round"/></svg>{:else}<svg class="bomb-icon" viewBox="0 0 64 64" aria-label="Mine"><path d="M37 14c1-7 7-9 12-8" fill="none" stroke="#ffc56e" stroke-width="5" stroke-linecap="round"/><path d="M47 3l3 5 5-4" fill="none" stroke="#ffdf85" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="36" r="19" fill="#e93650" stroke="#ff9ba9" stroke-width="3"/><path d="M19 29c4-8 12-11 20-8" fill="none" stroke="#ffc0c8" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="43" r="3" fill="#9b1830"/></svg>{/if}{:else}<span class="tile-question">◇</span>{/if}</button>{/each}</div><div class="boardfoot"><span>{safe} SAFE REVEALED</span><strong>{multiplier.toFixed(2)}x</strong></div></section>
 <aside class="controls"><div class="cap">ROUND SETTINGS <i></i></div><label>BET AMOUNT</label><div class="amount"><span>$</span><input type="number" min=".10" max="100000" step=".01" bind:value={bet} disabled={active||busy}/></div><div class="quick"><button onclick={()=>bet=1} disabled={active}>$1</button><button onclick={()=>bet=5} disabled={active}>$5</button><button onclick={()=>bet=10} disabled={active}>$10</button><button onclick={()=>bet=Math.min(100000,Number(bet)*2)} disabled={active}>2×</button></div><label>NUMBER OF MINES</label><div class="mine-options">{#each [1,3,5,8,10,15,20,24] as n}<button class:chosen={mineCount===n} disabled={active} onclick={()=>mineCount=n}>{n}</button>{/each}</div><div class="metric"><span>Next safe multiplier</span><b>{multiplier.toFixed(2)}x</b></div><div class="metric"><span>Current cash out</span><b>{money(payout)}</b></div>{#if !active}<button class="primary" disabled={busy} onclick={start}> {result==='lost'?'PLAY AGAIN':'START MINES'} </button>{:else}<button class="primary cash" disabled={busy||safe===0} onclick={cashout}>CASH OUT · {money(payout)}</button>{/if}<p class:bad={result==='lost'} class:good={result==='win'}>{status}</p></aside></div><footer>DEMO CREDITS ONLY · NO CASH VALUE</footer></main>
 <style>
-:global(body){margin:0;background:#07131d;color:#eef8ff;font-family:Inter,system-ui,sans-serif}.game{max-width:1250px;margin:auto;padding:0 26px 40px}header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e3949}header a{color:#9ccce5;text-decoration:none;font-size:12px}.logo{font-size:23px;font-weight:950;letter-spacing:-1px;color:#fff}.logo span,h1 span{color:#61c9ff}.balance{text-align:right}.balance small,.balance b{display:block}.balance small{font-size:8px;color:#83a8bd;letter-spacing:1px}.balance b{font-size:14px;margin-top:4px}.heading{display:flex;justify-content:space-between;align-items:center;margin:32px 0 22px}.heading small{color:#70c9ff;font-size:9px;letter-spacing:2px;font-weight:900}.heading h1{font-size:38px;margin:8px 0}.heading p{font-size:12px;color:#8ba8ba;margin:0}.tag{border:1px solid #27516b;padding:9px 13px;border-radius:8px;color:#8fc9e8;font-size:9px;letter-spacing:1px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px}.board,.controls{background:#0d1d29;border:1px solid #1e3d50;border-radius:17px}.board{padding:22px;display:flex;flex-direction:column;align-items:center}.boardtop,.boardfoot{width:min(100%,510px);display:flex;justify-content:space-between;color:#7fa2b8;font-size:9px;letter-spacing:1px}.boardtop b{color:#eaf7ff;margin-left:5px}.tiles{width:min(100%,510px);display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:17px auto}.tile{aspect-ratio:1;border:1px solid #24516a;border-radius:11px;background:linear-gradient(145deg,#16354a,#102535);color:#6aaed0;font-size:25px;cursor:pointer;box-shadow:inset 0 1px #ffffff0c;transition:.15s}.tile:not(:disabled):hover{transform:translateY(-2px);border-color:#64c7f7}.tile.opened{cursor:default}.tile.safe{background:linear-gradient(145deg,#0b684b,#104b3c 58%,#0b352d);border-color:#35d69b;color:#b6ffdf;box-shadow:inset 0 0 18px #20d99522,0 0 12px #20d99518}
-.tile.safe .safe-gem{width:57%;height:57%;filter:drop-shadow(0 0 8px #3cffad99);animation:safeReveal .28s ease-out both}
-@keyframes safeReveal{0%{transform:scale(.55) rotate(-18deg);opacity:.25}100%{transform:scale(1) rotate(0);opacity:1}}.tile.mine{background:linear-gradient(145deg,#541d2b,#291522);border-color:#a9344d;color:#ff9eaa}
-.tile.mine .bomb-icon{width:56%;height:56%;filter:drop-shadow(0 3px 7px #ff284966)}
-.tile.exploded{background:radial-gradient(circle at 50% 50%,#ff304d 0%,#8f142c 55%,#3a1020 100%);border:2px solid #ff5369;box-shadow:0 0 0 3px #ff334533,0 0 28px #ff234d99;animation:mineExplode .58s cubic-bezier(.16,.8,.25,1) both}
-.tile.exploded .bomb-icon{width:78%;height:78%;filter:drop-shadow(0 0 12px #ffb14b)}
-.tile.exploded .blast{fill:#ff9a45;stroke:#fff0c5;stroke-width:1.5;transform-origin:32px 32px;animation:blastPop .5s ease-out both}
-@keyframes mineExplode{0%{transform:scale(.82);filter:brightness(1)}35%{transform:scale(1.16);filter:brightness(1.8)}65%{transform:scale(.96);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
-@keyframes blastPop{0%{transform:scale(.35);opacity:.4}55%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
-.tile-question{opacity:.65}.boardfoot{padding-top:15px;border-top:1px solid #1b394a}.boardfoot strong{font-size:19px;color:#84edc0}.controls{padding:22px}.cap{font-size:9px;letter-spacing:1.6px;color:#8bb1c8;font-weight:900;margin-bottom:24px}.cap i{float:right;width:7px;height:7px;background:#50d7a4;border-radius:50%;box-shadow:0 0 10px #50d7a4}label{display:block;font-size:9px;color:#8eafc2;font-weight:850;letter-spacing:1.2px;margin:15px 0 8px}.amount{display:flex;align-items:center;gap:9px;background:#071722;border:1px solid #25475b;border-radius:8px;padding:0 12px;height:45px}.amount span{color:#8cc6e4}.amount input{width:100%;background:none;border:0;outline:0;color:white;font-size:14px}.quick{display:flex;gap:6px;margin:8px 0 17px}.quick button,.mine-options button{background:#142d3d;border:1px solid #24465b;color:#a8c6d7;border-radius:6px;padding:8px;flex:1;font-size:10px}.mine-options{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.mine-options button.chosen{background:#15527a;border-color:#52b9ed;color:white}.metric{display:flex;justify-content:space-between;border-top:1px solid #1b394a;padding:13px 0 0;margin-top:14px;font-size:10px;color:#85a6ba}.metric b{color:#eaf7ff}.primary{width:100%;height:47px;margin-top:20px;border:0;border-radius:8px;background:linear-gradient(90deg,#087fae,#35b6e6);color:white;font-weight:900;font-size:11px;cursor:pointer}.primary:disabled{opacity:.45}.cash{background:linear-gradient(90deg,#13845e,#2bc18c)}.controls p{font-size:10px;line-height:1.5;color:#91adbf;margin:14px 0 0}.controls p.bad{color:#ff6b80;font-weight:900;text-shadow:0 0 12px #ff365544}.controls p.good{color:#80e6b7}footer{text-align:center;color:#54758b;font-size:8px;letter-spacing:1.5px;margin-top:26px}@media(max-width:850px){.layout{grid-template-columns:1fr}.controls{order:-1}.board{padding:14px}.tiles{gap:6px}.tile{border-radius:8px}.heading h1{font-size:32px}}
-
-/* Shared Future game experience */
-:global(body){background:#06111e!important;color:#edf7ff!important}
-:global(.game-page),:global(.game){color:#edf7ff}
-:global(.game-page header),:global(.game header){border-color:#1c3b56}
-:global(.game-page .game-title h1),:global(.game .heading h1){color:#f1f8ff}
-:global(.game-page .game-title p),:global(.game .heading p){color:#91abc1}
-:global(.game-page .crash-board),:global(.game-page .game-controls),:global(.game-page .keno-board-wrap),:global(.game .board),:global(.game .controls),:global(.game .stage){background-color:#0c1d2e;border-color:#1e405c}
-:global(.game-page .game-controls),:global(.game .controls){background:linear-gradient(145deg,#10263a,#0a1928);border-color:#214661}
-:global(.game-page .money-input),:global(.game-page .money-input input),:global(.game-page .number-tile),:global(.game-page .bet-shortcuts button),:global(.game .amount){background-color:#081827;color:#eaf6ff;border-color:#28506d}
-:global(.game-page .play-btn),:global(.game-page .cash-btn),:global(.game .primary){background:linear-gradient(105deg,#8bd7ff,#258fe0);color:#061827;border:0;box-shadow:0 8px 22px #278fdc35}
-:global(.game-page .cashout-preview),:global(.game-page .result-panel),:global(.game-page .payout-strip){background:linear-gradient(145deg,#102c45,#0a1b2b);border-color:#285777}
-:global(.game-page .cashout-preview strong),:global(.game-page .result-panel strong),:global(.game-page .payout-heading h2 span){color:#b9e6ff}
-:global(.game-page .number-tile.selected),:global(.game-page .bet-shortcuts button:hover:not(:disabled)){background:#16466b;border-color:#70c7ff;color:#effaff}
-:global(.game .tile:not(:disabled):hover){box-shadow:0 0 0 2px #70c7ff30,0 8px 20px #0005}
-:global(.game .quick button),:global(.game .seg button),:global(.game .presets button),:global(.game .mine-options button){background:#102b42;border-color:#28506d;color:#b8d9ef}
-:global(.game .quick button:hover),:global(.game .seg button:hover),:global(.game .presets button:hover),:global(.game .mine-options button:hover){border-color:#70c7ff;color:#fff}
-:global(.game .seg button.chosen),:global(.game .presets button.chosen),:global(.game .mine-options button.chosen){background:#164b72;border-color:#70c7ff;color:#eaf7ff}
-:global(.game .cap),:global(.game label),:global(.game .heading small){color:#91c9eb}
-:global(.game .tag){background:#102b42;border-color:#2b5b7c;color:#aee0ff}
-:global(.game footer){color:#6688a2}
-:global(.game .board),:global(.game .stage){box-shadow:0 18px 45px #0003}
-:global(.game .amount:focus-within){border-color:#70c7ff;box-shadow:0 0 0 3px #70c7ff20}
-@media(max-width:760px){:global(.game),:global(.game-page){padding-left:14px;padding-right:14px}:global(.game header),:global(.game-page .game-top){gap:10px}:global(.game .layout),:global(.game-page .crash-layout),:global(.game-page .keno-layout){grid-template-columns:minmax(0,1fr)}}
-
+:global(.game-page),:global(main.game){min-height:100vh!important;padding:0 clamp(16px,5vw,76px) 48px!important;background:#101010!important;color:#f3f3ef!important;font-family:Manrope,Arial,sans-serif!important}
+:global(.game-top),:global(.game header){height:76px!important;display:flex!important;align-items:center!important;gap:22px!important;border-bottom:1px solid #303030!important;background:transparent!important}
+:global(.game-top .logo),:global(.game header .logo){font:700 19px 'Space Grotesk',sans-serif!important;letter-spacing:.16em!important;color:#f4f4f0!important}
+:global(.game-top-right){margin-left:auto;display:flex;align-items:center;gap:22px}
+:global(.game-nav-links){margin-left:auto;display:flex;align-items:center;gap:22px;font:9px 'DM Mono',monospace;letter-spacing:.1em;color:#858585}
+:global(.game-nav-links a),:global(.game .back-link),:global(.game-page .back-link),:global(.game header>a:last-child){color:#aaa!important;font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+:global(.game-title),:global(.game .heading){max-width:1380px!important;margin:48px auto 26px!important;display:flex!important;justify-content:space-between!important;align-items:end!important;gap:18px!important}
+:global(.game-title h1),:global(.game .heading h1){font:600 clamp(44px,6vw,70px)/.95 'Space Grotesk',sans-serif!important;letter-spacing:-.07em!important;margin:12px 0 0!important;color:#f4f4f0!important}
+:global(.game-title h1 span),:global(.game .heading h1 span){color:#777!important}
+:global(.game-title p),:global(.game .heading p){color:#929292!important;font-size:12px!important;line-height:1.7!important}
+:global(.game-title .eyebrow),:global(.game .heading small),:global(.game .eyebrow){font:9px 'DM Mono',monospace!important;letter-spacing:.12em!important;color:#929292!important}
+:global(.demo-badge),:global(.game .tag){padding:8px 10px!important;border:1px solid #444!important;border-radius:0!important;background:#1a1a1a!important;color:#c4c4bd!important;font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+:global(.crash-layout),:global(.keno-layout),:global(.game .layout){max-width:1380px!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(285px,.72fr)!important;gap:15px!important;align-items:stretch!important}
+:global(.crash-board),:global(.keno-board-wrap),:global(.game .board),:global(.game .stage){min-width:0!important;position:relative!important;background:#171717!important;border:1px solid #383838!important;border-radius:0!important;box-shadow:none!important;padding:22px!important}
+:global(.game-controls),:global(.game .controls){background:#171717!important;border:1px solid #383838!important;border-radius:0!important;padding:21px!important;display:flex!important;flex-direction:column!important;gap:13px!important}
+:global(.panel-heading),:global(.cap){display:flex!important;justify-content:space-between!important;align-items:center!important;padding-bottom:14px!important;border-bottom:1px solid #333!important;color:#ddd!important;font:9px 'DM Mono',monospace!important;letter-spacing:.12em!important}
+:global(.panel-live),:global(.cap i){color:#aaa!important;font:8px 'DM Mono',monospace!important}
+:global(.panel-live i),:global(.cap i){display:inline-block!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#aaa!important;margin-right:6px!important}
+:global(.game-controls label),:global(.game .controls label){display:flex!important;justify-content:space-between!important;color:#aaa!important;font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+:global(.game-controls label span){color:#666!important}
+:global(.money-input),:global(.game .amount){height:45px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:0 12px!important;border:1px solid #444!important;background:#101010!important;border-radius:0!important;color:#ddd!important}
+:global(.money-input input),:global(.game .amount input){min-width:0!important;width:100%!important;background:transparent!important;border:0!important;outline:0!important;color:#f5f5f0!important;font:13px 'DM Mono',monospace!important}
+:global(.bet-shortcuts),:global(.game .quick),:global(.game .presets),:global(.game .seg),:global(.game .mine-options){display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+:global(.bet-shortcuts button),:global(.game .quick button),:global(.game .presets button),:global(.game .seg button),:global(.game .mine-options button),:global(.pick-actions button){min-height:32px!important;padding:0 10px!important;border:1px solid #3c3c3c!important;border-radius:0!important;background:#202020!important;color:#aaa!important;font:9px 'DM Mono',monospace!important}
+:global(.bet-shortcuts button:hover),:global(.game .quick button:hover),:global(.game .presets button:hover),:global(.game .seg button:hover),:global(.game .mine-options button:hover),:global(.pick-actions button:hover){border-color:#aaa!important;color:#fff!important}
+:global(.game .chosen),:global(.game .presets button.chosen),:global(.game .seg button.chosen),:global(.game .mine-options button.chosen){background:#e6e6df!important;color:#111!important;border-color:#e6e6df!important}
+:global(.play-btn),:global(.cash-btn),:global(.game .primary){min-height:46px!important;padding:0 14px!important;border:1px solid #e5e5df!important;border-radius:0!important;background:#e5e5df!important;color:#111!important;font:700 10px 'DM Mono',monospace!important;letter-spacing:.08em!important}
+:global(.play-btn:hover),:global(.cash-btn:hover),:global(.game .primary:hover){background:transparent!important;color:#eee!important}
+:global(.play-btn:disabled),:global(.cash-btn:disabled),:global(.game .primary:disabled){opacity:.35!important}
+:global(.cashout-preview),:global(.control-stat),:global(.game .metric),:global(.game .result-panel),:global(.game .payout){padding:13px!important;border:1px solid #383838!important;border-radius:0!important;background:#202020!important;color:#bbb!important}
+:global(.cashout-preview small),:global(.result-panel small),:global(.game .metric span),:global(.game .payout small){display:block!important;color:#888!important;font:8px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+:global(.cashout-preview strong),:global(.result-panel strong),:global(.game .metric b),:global(.game .payout b){display:block!important;margin-top:7px!important;color:#f3f3ef!important;font:600 21px 'Space Grotesk',sans-serif!important}
+:global(.cashout-preview span){display:block!important;margin-top:5px!important;color:#888!important;font-size:9px!important}
+:global(.control-stat){display:flex!important;align-items:center!important;justify-content:space-between!important;font-size:10px!important}
+:global(.control-stat b){color:#eee!important;font:11px 'DM Mono',monospace!important}
+:global(.game-status),:global(.game .controls>p){margin:0!important;padding:12px!important;border:1px solid #383838!important;background:#202020!important;color:#aaa!important;font-size:10px!important;line-height:1.6!important}
+:global(.game-status.good),:global(.game .good){color:#ddd!important;border-color:#777!important}
+:global(.game-status.bad),:global(.game .bad){color:#eee!important;border-color:#999!important}
+:global(.flight-status),:global(.stage-label),:global(.boardtop),:global(.boardfoot),:global(.board-heading),:global(.grid-toolbar),:global(.draw-title){color:#aaa!important;font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+:global(.flight-status){padding-bottom:12px!important;border-bottom:1px solid #333!important}
+:global(.flight-status i){display:inline-block!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#777!important;margin-right:8px!important}
+:global(.flight-status i.active){background:#eee!important;box-shadow:0 0 12px #fff8!important}
+:global(.multiplier-display){font:600 clamp(55px,8vw,100px)/1 'Space Grotesk',sans-serif!important;letter-spacing:-.08em!important;color:#f4f4ef!important;text-align:center!important;padding:20px 0 8px!important}
+:global(.multiplier-display small){font-size:.38em!important;color:#888!important;margin-left:5px!important}
+:global(.flight-stage){height:280px!important;position:relative!important;overflow:hidden!important;background:radial-gradient(ellipse at 70% 80%,#292929,#171717 65%)!important;border:1px solid #333!important}
+:global(.flight-svg){position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+:global(.flight-svg path:last-of-type){stroke:#eee!important}
+:global(.plane),:global(.explosion){position:absolute!important;transform:translate(-50%,-50%)!important;color:#fff!important;font-size:24px!important}
+:global(.cloud){color:#555!important}
+:global(.board-caption){padding-top:12px!important;color:#888!important;font:8px 'DM Mono',monospace!important;letter-spacing:.12em!important}
+:global(.crash-caption){color:#ddd!important}
+:global(.game .tiles){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:9px!important;padding:20px 0!important}
+:global(.game .tile){aspect-ratio:1!important;min-width:0!important;display:grid!important;place-items:center!important;border:1px solid #414141!important;border-radius:0!important;background:linear-gradient(145deg,#292929,#1d1d1d)!important;color:#eee!important}
+:global(.game .tile:hover:not(:disabled)){border-color:#bbb!important;transform:translateY(-2px)!important}
+:global(.game .tile.safe){background:#242d28!important;border-color:#63786b!important}
+:global(.game .tile.mine){background:#302020!important;border-color:#765050!important}
+:global(.safe-gem),:global(.bomb-icon){width:58%!important;height:58%!important}
+:global(.tile-question){font-size:24px!important;color:#777!important}
+:global(.boardtop),:global(.boardfoot){display:flex!important;justify-content:space-between!important;padding:8px 0!important;border-bottom:1px solid #333!important}
+:global(.boardfoot){border-top:1px solid #333!important;border-bottom:0!important}
+:global(.boardtop b),:global(.boardfoot strong){color:#eee!important}
+:global(.game .numbers){display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:7px!important;margin:14px 0!important}
+:global(.number-tile){aspect-ratio:1!important;min-width:0!important;position:relative!important;display:grid!important;place-items:center!important;border:1px solid #414141!important;border-radius:0!important;background:#202020!important;color:#aaa!important}
+:global(.number-tile.selected){border-color:#aaa!important;background:#303030!important;color:#fff!important}
+:global(.number-tile.hit){border-color:#ddd!important;background:#e5e5df!important;color:#111!important}
+:global(.number-tile.miss){opacity:.45!important}
+:global(.tile-number){font:11px 'DM Mono',monospace!important}
+:global(.tile-check),:global(.tile-selected){position:absolute!important;right:5px!important;top:3px!important;font-size:9px!important}
+:global(.grid-toolbar),:global(.draw-area){padding:12px 0!important;border-top:1px solid #333!important}
+:global(.draw-progress){height:3px!important;background:#333!important;margin:10px 0!important}
+:global(.draw-progress span){display:block!important;height:100%!important;background:#eee!important}
+:global(.drawn-balls){display:flex!important;flex-wrap:wrap!important;gap:7px!important;min-height:35px!important}
+:global(.drawn-balls span){width:30px!important;height:30px!important;display:grid!important;place-items:center!important;border:1px solid #555!important;background:#252525!important;color:#ddd!important;font:9px 'DM Mono',monospace!important}
+:global(.drawn-balls span.hit){background:#eee!important;color:#111!important}
+:global(.payout-strip){max-width:1380px!important;margin:22px auto 0!important;padding:22px!important;border:1px solid #383838!important;background:#171717!important}
+:global(.payout-heading){display:flex!important;align-items:center!important;justify-content:space-between!important}
+:global(.payout-heading h2){font:600 24px 'Space Grotesk',sans-serif!important;margin:7px 0!important}
+:global(.payout-heading p){font-size:10px!important;color:#888!important}
+:global(.payout-cards),:global(.payout-ladder){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;margin-top:14px!important}
+:global(.payout-card),:global(.payout-step){padding:12px!important;border:1px solid #3a3a3a!important;background:#202020!important;display:grid!important;gap:6px!important}
+:global(.payout-card.active),:global(.payout-step.winning){border-color:#aaa!important}
+:global(.payout-card span),:global(.payout-step span){font:8px 'DM Mono',monospace!important;color:#888!important}
+:global(.payout-card strong),:global(.payout-step b){font:600 17px 'Space Grotesk',sans-serif!important;color:#eee!important}
+:global(.payout-card small),:global(.payout-step small){font-size:9px!important;color:#888!important}
+:global(.current-payout-title){display:flex!important;justify-content:space-between!important;margin-top:20px!important;color:#aaa!important;font-size:9px!important}
+:global(.game .pyramid){min-height:360px!important;background:radial-gradient(ellipse at 50% 75%,#262626,#171717 65%)!important;display:grid!important;place-items:center!important;overflow:hidden!important}
+:global(.plinko-field){width:100%!important;max-height:390px!important}
+:global(.peg){fill:#777!important;stroke:#aaa!important;stroke-width:1!important}
+:global(.peg-hit){fill:#fff!important;filter:drop-shadow(0 0 6px #fff)!important}
+:global(.plinko-ball){fill:#fff!important;stroke:#aaa!important;stroke-width:2!important}
+:global(.game .bins){display:flex!important;gap:3px!important;margin-top:7px!important}
+:global(.game .bin){flex:1!important;min-width:0!important;padding:8px 1px!important;text-align:center!important;background:#292929!important;border:1px solid #444!important;color:#bbb!important;font:8px 'DM Mono',monospace!important}
+:global(.game .bin.landed){background:#eee!important;color:#111!important;border-color:#fff!important}
+:global(.game .result){padding:35px 10px!important;text-align:center!important;font:600 clamp(55px,8vw,90px) 'Space Grotesk',sans-serif!important;letter-spacing:-.08em!important;color:#eee!important}
+:global(.game .result small){font-size:.4em!important;color:#888!important}
+:global(.game .scale-track){height:5px!important;background:#333!important;position:relative!important}
+:global(.game .scale-fill){height:100%!important;background:#eee!important}
+:global(.game .marker){position:absolute!important;top:-6px!important;width:2px!important;height:17px!important;background:#aaa!important}
+:global(.game .scale-labels){display:flex!important;justify-content:space-between!important;margin-top:10px!important;color:#777!important;font:8px 'DM Mono',monospace!important}
+:global(.game .outcome){margin:25px 0!important;padding:12px!important;text-align:center!important;border:1px solid #444!important;background:#202020!important;color:#aaa!important;font:9px 'DM Mono',monospace!important}
+:global(.game .outcome.won){color:#eee!important;border-color:#aaa!important}
+:global(.game .outcome.lost){color:#aaa!important}
+:global(.game footer),:global(.game-disclaimer){max-width:1380px!important;margin:22px auto 0!important;color:#777!important;font:8px 'DM Mono',monospace!important;letter-spacing:.08em!important}
+:global(.game-balance),:global(.game .balance){display:none!important}
+@media(max-width:760px){
+:global(.game-page),:global(main.game){padding:0 14px 32px!important}
+:global(.game-title),:global(.game .heading){margin:30px auto 18px!important;align-items:flex-start!important}
+:global(.crash-layout),:global(.keno-layout),:global(.game .layout){grid-template-columns:minmax(0,1fr)!important}
+:global(.crash-board),:global(.keno-board-wrap),:global(.game .board),:global(.game .stage){padding:13px!important}
+:global(.game-controls),:global(.game .controls){padding:15px!important}
+:global(.game .numbers){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+:global(.payout-cards),:global(.payout-ladder){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+:global(.flight-stage){height:210px!important}
+:global(.game-nav-links){gap:12px!important;font-size:8px!important}
+:global(.game .tiles){gap:6px!important}
+}
+@media(prefers-reduced-motion:reduce){:global(*),:global(*:before),:global(*:after){animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
