@@ -121,7 +121,7 @@
           </div>
         {/if}
       </section>
-      <aside class="settings-aside"><div class="aside-card"><div class="aside-orb">F<span>.</span></div><b>YOUR FUTURE ACCOUNT</b><p>One place to manage your details, preferences and account security.</p><div class="aside-line"></div><small>FUTURE · ACCOUNT CENTER</small></div></aside>
+      <aside class="settings-aside"><div class="aside-card"><div class="aside-orb">01</div><b>YOUR FUTURE ACCOUNT</b><p>One place to manage your details, preferences and account security.</p><div class="aside-line"></div><small>FUTURE · ACCOUNT CENTER</small></div></aside>
     </div>
     <footer class="settings-footer"><span>FUTURE</span><span>ACCOUNT SETTINGS</span></footer>
   </main>
@@ -144,4 +144,29 @@
 @keyframes settingsReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:950px){.settings-layout{grid-template-columns:1fr}.settings-aside{display:none}}
 @media(max-width:760px){.settings-side{position:relative;inset:auto;width:auto;padding:16px;display:block;border-right:0;border-bottom:1px solid #27384c}.settings-side .brand{display:inline-block}.settings-side .side-caption,.settings-side .back-link,.settings-side .side-bottom{display:none}.settings-side .section-caption{display:block;margin:16px 0 9px}.settings-side .settings-nav{display:inline-flex;width:auto;margin:3px;padding:9px 11px;font-size:10px}.settings-side .settings-nav .nav-arrow{display:none}.settings-main{margin:0;padding:0 16px}.settings-header{min-height:125px;gap:12px}.settings-header h1{font-size:32px}.settings-header p{max-width:210px;line-height:1.6}.profile-pill{max-width:145px}.profile-pill>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settings-layout{display:block;padding:22px 0}.settings-aside{display:none}.settings-card{padding:17px}.section-heading h2{font-size:17px}}
+
+:global(.settings-shell){min-height:100vh!important;background:#101010!important;color:#eee!important;font-family:Manrope,Arial,sans-serif!important}
+:global(.settings-side){background:#151515!important;border-right:1px solid #303030!important}
+:global(.settings-side .brand),:global(.settings-main .brand){font:700 19px 'Space Grotesk',sans-serif!important;letter-spacing:.16em!important;color:#eee!important}
+:global(.settings-side .side-caption),:global(.settings-side .side-bottom),:global(.settings-main .eyebrow){font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important;color:#888!important}
+:global(.settings-side .back-link),:global(.settings-side .settings-nav){color:#aaa!important;border-radius:0!important}
+:global(.settings-side .settings-nav.chosen),:global(.settings-side .settings-nav:hover){background:#252525!important;border:1px solid #555!important;color:#fff!important}
+:global(.settings-main){background:#101010!important}
+:global(.settings-header){border-bottom:1px solid #333!important}
+:global(.settings-header h1){font:600 clamp(38px,5vw,56px) 'Space Grotesk',sans-serif!important;letter-spacing:-.07em!important;color:#eee!important}
+:global(.settings-header h1 span){color:#777!important}
+:global(.settings-header p),:global(.settings-content p),:global(.settings-aside p){color:#929292!important;font-size:11px!important;line-height:1.8!important}
+:global(.settings-card),:global(.settings-aside .aside-card){background:#171717!important;border:1px solid #383838!important;border-radius:0!important;box-shadow:none!important}
+:global(.settings-card h3),:global(.settings-content h2){font:600 21px 'Space Grotesk',sans-serif!important;color:#eee!important}
+:global(.settings-card input:not([type=checkbox])),:global(.settings-card select){min-height:42px!important;background:#101010!important;border:1px solid #444!important;border-radius:0!important;color:#eee!important}
+:global(.settings-card .field-label){font:9px 'DM Mono',monospace!important;color:#999!important;letter-spacing:.1em!important}
+:global(.settings-card .detail-row){border-bottom:1px solid #333!important}
+:global(.settings-card .detail-row small){font:8px 'DM Mono',monospace!important;color:#888!important}
+:global(.settings-card .detail-row b){font-size:11px!important;color:#eee!important}
+:global(.settings-card .save-btn){min-height:43px!important;background:#e5e5df!important;color:#111!important;border:1px solid #e5e5df!important;border-radius:0!important;font:700 9px 'DM Mono',monospace!important}
+:global(.settings-card .account-link){color:#ddd!important}
+:global(.settings-card .status-tag),:global(.settings-card .vip-note),:global(.settings-content .notice){background:#222!important;border:1px solid #444!important;border-radius:0!important;color:#ccc!important}
+:global(.settings-aside .aside-orb){width:52px!important;height:52px!important;display:grid!important;place-items:center!important;border:1px solid #555!important;border-radius:50%!important;background:#222!important;color:#eee!important;font:11px 'DM Mono',monospace!important}
+:global(.settings-shell .settings-layout){gap:18px!important}
+@media(max-width:760px){:global(.settings-shell){display:block!important}:global(.settings-side){position:relative!important;width:auto!important;padding:18px!important;border-right:0!important;border-bottom:1px solid #333!important}:global(.settings-side .settings-nav){display:inline-flex!important;width:auto!important;margin:4px!important}:global(.settings-main){padding:18px!important}:global(.settings-layout){grid-template-columns:1fr!important}}
 </style>
