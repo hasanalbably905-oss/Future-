@@ -654,3 +654,72 @@ footer,.footer{border-color:#292a30!important;color:#92939b!important}
 .admin-shell table th{color:#a8a9b0!important}
 .admin-shell table td{color:#eee!important;border-color:#303139!important}
 @media(max-width:760px){.sidebar,.settings-side{background:#0d0e11!important}.main-area{padding-left:15px!important;padding-right:15px!important}.game-page{padding:16px 12px!important}.game-controls,.controls{padding:14px!important}}
+
+
+/* FUTURE / Thrill-inspired product redesign — final theme layer */
+:root{
+  color-scheme:dark;
+  --bg:#10141b;--panel:#191f29;--line:#2b3441;--muted:#98a4b3;
+  --green:#39d8c1;--green2:#27bcae;--purple:#e86aa9;
+  --thrill-accent:#39d8c1;--thrill-pink:#e86aa9;--thrill-bg:#10141b;--thrill-card:#191f29;
+}
+html,body{background:#10141b!important;color:#edf2f7!important}
+body{background:radial-gradient(ellipse at 70% -12%,#1e455055,transparent 38%),#10141b!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+.sidebar,.settings-side,.admin-shell .sidebar{background:#151b24!important;border-color:#2b3441!important}
+.main-area,.settings-main,.account-page,.admin-shell{color:#edf2f7!important}
+.logo,.brand,.side-brand{color:#f4f7fb!important}
+.side-label,.side-caption,.eyebrow,.overline{color:#45d9c5!important}
+.side-link,.settings-nav{color:#aab5c3!important}
+.side-link:hover,.side-link.active,.settings-nav:hover,.settings-nav.chosen{background:#1d3037!important;color:#e9fffb!important;border-color:#2e5b5a!important;box-shadow:inset 2px 0 #39d8c1!important}
+.demo-note,.wallet-chip,.settings-card,.aside-card,.panel,.stat-card,.game-card,.profile-editor,.activity,.account-page .panel{background:#191f29!important;border-color:#303b49!important;color:#edf2f7!important}
+.wallet-icon,.avatar,.section-icon,.aside-orb,.auth-mark{background:#203d42!important;color:#59e5d1!important}
+.wallet-chip small,.card-help,.settings-header p,.settings-header .eyebrow,.identity small,.stat-card span,.panel p,.game-info p{color:#9aa8b7!important}
+.primary-btn,.save-btn,.profile-editor button,.auth-submit,.admin-shell button:not(.sidebar button){background:linear-gradient(110deg,#43dfc8,#2bb8ba)!important;color:#08211f!important;box-shadow:0 8px 25px #39d8c122!important}
+.primary-btn:hover,.save-btn:hover{background:linear-gradient(110deg,#72efdc,#42d4ce)!important}
+.outline-btn,.filter,.settings-nav,.profile-pill,.vip-panel>a{border-color:#3a4655!important;background:#1a222d!important;color:#d7e0ea!important}
+.filter.active{background:#203c40!important;border-color:#3b9f98!important;color:#e5fffb!important}
+.filter b,.section-top h2 span,.view-all span,.account-hero h1 span,.section-heading h2 span,.settings-header h1 span{color:#4de0cc!important}
+.game-card:hover,.stat-card:hover{border-color:#3d9d98!important}
+.crash-fallback{background:radial-gradient(ellipse at 65% 50%,#254f55,#1a2830 48%,#141a23)!important}
+.keno-fallback{background:radial-gradient(ellipse at 50% 40%,#57334f,#292032 65%,#171a23)!important}
+.image-tag{border-color:#4bdcc988!important;background:#173438e8!important;color:#b7fff3!important}
+.purple-tag{border-color:#e86aa988!important;background:#392338!important;color:#ffd5e9!important}
+.game-category,.keno-card .game-category{color:#55ddcb!important}
+.play-circle{border-color:#3b8f8a!important;color:#58e3d0!important}
+.game-card:hover .play-circle{background:#39d8c1!important;color:#08211f!important}
+.auth-backdrop{background:#080c12dd!important;backdrop-filter:blur(18px)!important}
+.auth-card-modern{background:#191f29!important;border-color:#344251!important;box-shadow:0 35px 120px #000b!important}
+.auth-visual{background:radial-gradient(ellipse at 48% 42%,#2e5d62 0,#223d49 34%,#1a2430 70%,#191f29 100%)!important;border-color:#38535a!important}
+.visual-brand,.visual-kicker,.visual-bottom b{color:#effbf9!important}
+.visual-emblem{border-color:#4bdcc9!important;box-shadow:0 0 55px #39d8c144!important}
+.auth-content{background:#191f29!important}
+.auth-card-modern .auth-mark{background:linear-gradient(145deg,#52e4d0,#e86aa9)!important;color:#102126!important}
+.auth-card-modern .auth-tabs{background:#121820!important;border-color:#344251!important}
+.auth-tabs button.active{background:#263a43!important;color:#f2fffd!important}
+.google-auth{background:#202a36!important;border-color:#3a4655!important;color:#f2f6fa!important}
+.auth-card input,.settings-card input:not([type=checkbox]),.settings-card select,.profile-editor input,.admin-shell input,.admin-shell select{background:#111821!important;border-color:#354251!important;color:#f1f5f9!important}
+.auth-card input:focus,.settings-card input:focus,.settings-card select:focus{border-color:#48d9c8!important;box-shadow:0 0 0 3px #39d8c122!important}
+.auth-switch button,.forgot-link,.account-link,.section-heading>a{color:#50decb!important}
+.auth-error,.error{color:#ff9dad!important}
+.auth-disclaimer,.side-foot,.settings-footer,.footer{color:#748291!important}
+.status-tag,.vip-tag,.vip-note,.notice{background:#1d3736!important;border-color:#376d68!important;color:#9af2e5!important}
+.admin-shell{background:radial-gradient(ellipse at 50% 0%,#254c5555,transparent 42%),#10141b!important}
+.admin-shell .login-panel,.admin-shell .panel,.admin-shell .stats article{background:#191f29!important;border-color:#303b49!important}
+.admin-shell .sidebar button.active,.admin-shell .sidebar button:hover{background:#203c40!important;color:#effffb!important}
+.admin-shell .secure,.admin-shell .eyebrow{color:#50decb!important}
+.settings-shell{background:radial-gradient(ellipse at 75% -10%,#39d8c115,transparent 34%),#10141b!important}
+.settings-nav.chosen{box-shadow:inset 2px 0 #39d8c1!important}
+.settings-card,.aside-card{box-shadow:0 12px 40px #0002!important}
+.settings-card input[type=checkbox],.toggle-row input{accent-color:#39d8c1!important}
+.settings-footer{border-color:#2b3441!important}
+.account-page{background:#10141b!important}
+.account-head{background:#10141bf2!important;border-color:#2b3441!important}
+.account-page .stat-card,.account-page .panel{background:#191f29!important;border-color:#303b49!important}
+.account-page .balance-card{background:linear-gradient(135deg,#1d3439,#1a2530)!important;border-color:#386b69!important}
+.account-page .balance-card strong{color:#5ee5d2!important}
+.vip-seal,.member-seal,.standard-tag{background:#202a35!important;border-color:#3a4655!important;color:#d6e2ec!important}
+@media(max-width:760px){
+  .settings-side{background:#151b24!important;border-color:#2b3441!important}
+  .auth-card-modern{max-height:calc(100dvh - 20px)!important}
+  .auth-visual{min-height:300px!important}
+}
