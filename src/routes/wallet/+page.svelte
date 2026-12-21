@@ -5,6 +5,12 @@
   let balance = 0;
   let email = '';
   let transactions = [];
+  let assets = [];
+  let transfers = [];
+  let transferCurrency = 'USDT';
+  let recipientAddress = '';
+  let transferAmount = '';
+  let transferBusy = false;
   let loading = true;
   let notice = '';
   let showEmpty = true;
@@ -24,7 +30,8 @@
     { id:'deposit', label:'Deposit', icon:'↓' },
     { id:'withdraw', label:'Withdraw', icon:'↑' },
     { id:'buy', label:'Buy crypto', icon:'◇' },
-    { id:'tip', label:'Tip', icon:'↗' },
+    { id:'send', label:'Send', icon:'↗' },
+    { id:'receive', label:'Receive', icon:'↓' },
     { id:'transactions', label:'Transactions', icon:'▤' },
     { id:'manage', label:'Manage wallets', icon:'⚙' }
   ];
@@ -44,6 +51,8 @@
       if (walletResponse.ok) {
         const wallet = await walletResponse.json();
         balance = Number(wallet.balance || 0);
+        assets = Array.isArray(wallet.assets) ? wallet.assets : [];
+        transfers = Array.isArray(wallet.transfers) ? wallet.transfers : [];
       }
       if (summaryResponse.ok) {
         const summary = await summaryResponse.json();
@@ -60,6 +69,31 @@
   function toggleCurrency(symbol) {
     currencies = currencies.map(item => item.symbol === symbol ? {...item,enabled:!item.enabled} : item);
     localStorage.setItem('future-wallet-currencies',JSON.stringify(currencies.filter(item => item.enabled).map(item => item.symbol)));
+  }
+  async function copyAddress(address) {
+    try { await navigator.clipboard.writeText(address); notice = 'Wallet address copied.'; }
+    catch { notice = 'Copy failed. Select and copy the address manually.'; }
+  }
+  async function sendTransfer(event) {
+    event.preventDefault();
+    if (transferBusy) return;
+    const amount = Number(transferAmount);
+    if (!recipientAddress.trim() || !Number.isFinite(amount) || amount <= 0) { notice = 'Enter a valid recipient address and amount.'; return; }
+    transferBusy = true; notice = '';
+    try {
+      const response = await fetch('/api/wallet/transfer', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({currency:transferCurrency,address:recipientAddress.trim(),amount}) });
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.error || 'Transfer failed.');
+      const walletResponse = await fetch('/api/wallet',{cache:'no-store'});
+      if (walletResponse.ok) {
+        const wallet = await walletResponse.json();
+        assets = wallet.assets || [];
+        transfers = wallet.transfers || [];
+      }
+      recipientAddress = ''; transferAmount = '';
+      notice = 'Transfer completed successfully.';
+    } catch (error) { notice = error.message || 'Transfer failed. Please try again.'; }
+    finally { transferBusy = false; }
   }
   function disabledAction() {
     notice = 'This is a demo wallet. Deposits, withdrawals, crypto purchases and tips are disabled. Demo credits have no cash value.';
@@ -115,7 +149,7 @@
           <p>Your Future account balance. Demo credits cannot be deposited, withdrawn or exchanged.</p>
           <div class="wallet-quick-actions">
             <button onclick={() => chooseTab('deposit')}>Deposit <span>↓</span></button>
-            <button onclick={() => chooseTab('withdraw')}>Withdraw <span>↑</span></button>
+            <button onclick={() => chooseTab('send')}>Send <span>↗</span></button>
           </div>
         </article>
         <article class="wallet-panel wallet-shortcuts">
@@ -131,7 +165,7 @@
         {#if currencyView==='crypto'}
           <div class="asset-list">
             {#each currencies.filter(item => item.enabled || showEmpty) as coin}
-              <div class="asset-row"><span class="coin-symbol" style:background={coin.color}>{coin.symbol.slice(0,1)}</span><div class="asset-name"><b>{coin.name}</b><small>{coin.symbol}</small></div><div class="asset-amount"><b>0.00 {coin.symbol}</b><small>$0.00</small></div><span class="asset-arrow">›</span></div>
+              <div class="asset-row"><span class="coin-symbol" style:background={coin.color}>{coin.symbol.slice(0,1)}</span><div class="asset-name"><b>{coin.name}</b><small>{coin.symbol}</small></div><div class="asset-amount"><b>{Number(assets.find(a=>a.currency===coin.symbol)?.balance||0).toLocaleString('en-US',{maximumFractionDigits:8})} {coin.symbol}</b><small>Internal demo balance</small></div><button class="asset-action" onclick={() => {transferCurrency=coin.symbol;chooseTab('receive');}}>Receive</button><span class="asset-arrow">›</span></div>
             {/each}
           </div>
         {:else}
@@ -154,29 +188,56 @@
         <div class="wallet-panel-heading"><div><small>ASSET PREFERENCES</small><h2>Manage wallets</h2></div><span class="wallet-muted">Choose which demo assets appear in your list.</span></div>
         <div class="asset-list">
           {#each currencies as coin}
-            <div class="asset-row"><span class="coin-symbol" style:background={coin.color}>{coin.symbol.slice(0,1)}</span><div class="asset-name"><b>{coin.name}</b><small>{coin.symbol}</small></div><label class="asset-toggle"><input type="checkbox" checked={coin.enabled} onchange={() => toggleCurrency(coin.symbol)}/><span></span></label></div>
+            <div class="asset-row"><span class="coin-symbol" style:background={coin.color}>{coin.symbol.slice(0,1)}</span><div class="asset-name"><b>{coin.name}</b><small>{coin.symbol} · {Number(assets.find(a=>a.currency===coin.symbol)?.balance||0).toLocaleString('en-US',{maximumFractionDigits:8})}</small></div><label class="asset-toggle"><input type="checkbox" checked={coin.enabled} onchange={() => toggleCurrency(coin.symbol)}/><span></span></label></div>
           {/each}
         </div>
       </section>
     {:else if active === 'transactions'}
       <section class="wallet-panel transaction-panel">
         <div class="wallet-panel-heading"><div><small>ACCOUNT HISTORY</small><h2>Transactions</h2></div><span class="wallet-muted">{transactions.length} records</span></div>
-        {#if transactions.length}
+        {#if transfers.length || transactions.length}
+          {#each transfers as tx}
+            <div class="wallet-transaction"><span class="transaction-symbol">{tx.direction==='sent'?'−':'+'}</span><div><b>{tx.direction==='sent'?'Sent':'Received'} {tx.currency}</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'} · {tx.direction==='sent'?'To':'From'} {tx.direction==='sent'?tx.receiverEmail:tx.senderEmail}</small></div><strong>{tx.direction==='sent'?'−':'+'}{Number(tx.amount).toLocaleString('en-US',{maximumFractionDigits:8})} {tx.currency}</strong></div>
+          {/each}
           {#each transactions as tx}
-            <div class="wallet-transaction"><span class="transaction-symbol">{tx.action==='subtract'?'−':'+'}</span><div><b>Admin balance adjustment</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'}</small></div><strong>{tx.action==='subtract'?'−':'+'}{money(tx.amount)}</strong></div>
+            <div class="wallet-transaction"><span class="transaction-symbol">{tx.action==='subtract'?'−':'+'}</span><div><b>Demo balance adjustment</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'}</small></div><strong>{tx.action==='subtract'?'−':'+'}{money(tx.amount)}</strong></div>
           {/each}
         {:else}
-          <div class="wallet-empty"><span>▤</span><b>No transactions yet</b><small>New wallet activity will appear here.</small></div>
+          <div class="wallet-empty"><span>▤</span><b>No transactions yet</b><small>Transfers you send or receive will appear here.</small></div>
         {/if}
+      </section>
+    {:else if active === 'receive'}
+      <section class="wallet-panel wallet-action-panel">
+        <div class="wallet-action-icon">↓</div><div class="wallet-kicker">PLAYER-TO-PLAYER</div><h2>Receive funds</h2>
+        <p>Choose a currency and share its unique Future wallet address with the sender.</p>
+        <label class="wallet-form-label">CURRENCY</label>
+        <select class="wallet-form-control" bind:value={transferCurrency}>{#each currencies as coin}<option value={coin.symbol}>{coin.name} ({coin.symbol})</option>{/each}</select>
+        <div class="receive-address"><small>YOUR {transferCurrency} WALLET ADDRESS</small><code>{assets.find(a=>a.currency===transferCurrency)?.address || 'Loading wallet address…'}</code><button onclick={() => copyAddress(assets.find(a=>a.currency===transferCurrency)?.address || '')} disabled={!assets.find(a=>a.currency===transferCurrency)?.address}>Copy address</button></div>
+        <div class="demo-disabled"><b>Internal demo wallet</b><span>This address works only for transfers between Future player accounts. It is not a blockchain deposit address.</span></div>
+        <button class="wallet-back-button" onclick={() => chooseTab('overview')}>Back to wallet overview</button>
+      </section>
+    {:else if active === 'send'}
+      <section class="wallet-panel wallet-action-panel">
+        <div class="wallet-action-icon">↗</div><div class="wallet-kicker">PLAYER-TO-PLAYER</div><h2>Send funds</h2>
+        <p>Transfer your demo currency to another Future player's matching currency wallet.</p>
+        <form onsubmit={sendTransfer}>
+          <label class="wallet-form-label">CURRENCY</label>
+          <select class="wallet-form-control" bind:value={transferCurrency}>{#each currencies as coin}<option value={coin.symbol}>{coin.name} ({coin.symbol}) · {Number(assets.find(a=>a.currency===coin.symbol)?.balance||0).toLocaleString('en-US',{maximumFractionDigits:8})}</option>{/each}</select>
+          <label class="wallet-form-label">RECIPIENT WALLET ADDRESS</label><input class="wallet-form-control" bind:value={recipientAddress} placeholder="FUT-USDT-…" required maxlength="100"/>
+          <label class="wallet-form-label">AMOUNT ({transferCurrency})</label><input class="wallet-form-control" type="number" min="0.00000001" step="0.00000001" bind:value={transferAmount} placeholder="0.00" required/>
+          <div class="wallet-balance-hint">Available: {Number(assets.find(a=>a.currency===transferCurrency)?.balance||0).toLocaleString('en-US',{maximumFractionDigits:8})} {transferCurrency}</div>
+          <button class="wallet-disabled-button" type="submit" disabled={transferBusy}>{transferBusy?'Sending…':'Confirm transfer'} <span>→</span></button>
+        </form>
+        <div class="demo-disabled"><b>Internal demo transfer</b><span>Transfers move demo balances only. They cannot be withdrawn or sent to external crypto wallets.</span></div>
+        <button class="wallet-back-button" onclick={() => chooseTab('overview')}>Back to wallet overview</button>
       </section>
     {:else}
       <section class="wallet-panel wallet-action-panel">
-        <div class="wallet-action-icon">{active==='deposit'?'↓':active==='withdraw'?'↑':active==='tip'?'↗':'◇'}</div>
+        <div class="wallet-action-icon">{active==='deposit'?'↓':active==='withdraw'?'↑':'◇'}</div>
         <div class="wallet-kicker">FUTURE DEMO WALLET</div>
-        <h2>{active==='deposit'?'Deposit':active==='withdraw'?'Withdraw':active==='tip'?'Tip a user':'Buy crypto'}</h2>
-        <p>{active==='deposit'?'Add funds to your wallet using a supported payment method.':active==='withdraw'?'Move funds from your wallet to an external destination.':active==='tip'?'Send a balance transfer to another player.':'Purchase a supported cryptocurrency.'}</p>
-        <div class="demo-disabled"><b>Unavailable in demo mode</b><span>Future currently uses complimentary demo credits only. No real payments, crypto transfers, withdrawals or tips are processed.</span></div>
-        <button class="wallet-disabled-button" onclick={disabledAction}>Continue <span>→</span></button>
+        <h2>{active==='deposit'?'Deposit':active==='withdraw'?'Withdraw':'Buy crypto'}</h2>
+        <p>External deposits, withdrawals and crypto purchases are not enabled.</p>
+        <div class="demo-disabled"><b>Unavailable in demo mode</b><span>Future currently uses complimentary demo credits only. No real payments or blockchain transfers are processed.</span></div>
         <button class="wallet-back-button" onclick={() => chooseTab('overview')}>Back to wallet overview</button>
       </section>
     {/if}
@@ -211,13 +272,13 @@
 .wallet-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.wallet-panel-heading small{font-size:8px;color:#7f91a2;font-weight:900;letter-spacing:1.4px}.wallet-panel-heading h2{font-size:17px;margin:5px 0 0}.wallet-panel-heading>span{color:#7e8e9e;font-size:10px}.manage-link{border:0;background:none;color:#5bdcca;font-size:10px;font-weight:800;cursor:pointer}
 .wallet-shortcut{width:100%;display:flex;align-items:center;gap:12px;padding:13px 2px;border:0;border-top:1px solid #2b3441;background:transparent;color:#d7e0e9;text-align:left;cursor:pointer}.wallet-shortcut>span{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#24373e;color:#63e1cf;font-size:15px}.wallet-shortcut b{font-size:11px}.wallet-shortcut i{margin-left:auto;color:#7c8b9a;font-size:17px;font-style:normal}
 .currency-panel,.transaction-panel{margin-top:16px}.currency-switch{display:flex;gap:4px;margin-bottom:13px;padding:3px;width:max-content;border-radius:8px;background:#121922}.currency-switch button{padding:8px 12px;border:0;border-radius:6px;background:transparent;color:#9cabb9;font-size:10px;cursor:pointer}.currency-switch button.active{background:#2a3d45;color:#edfffb}
-.asset-list{display:flex;flex-direction:column}.asset-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid #2b3441}.coin-symbol{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:50%;color:#101820;font-size:13px;font-weight:950}.asset-name{min-width:0}.asset-name b,.asset-name small,.asset-amount b,.asset-amount small{display:block}.asset-name b{font-size:11px}.asset-name small,.asset-amount small{font-size:9px;color:#8e9cab;margin-top:4px}.asset-amount{margin-left:auto;text-align:right}.asset-amount b{font-size:10px;color:#dce6ee}.asset-arrow{color:#718192;font-size:17px}
+.asset-list{display:flex;flex-direction:column}.asset-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid #2b3441}.coin-symbol{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:50%;color:#101820;font-size:13px;font-weight:950}.asset-name{min-width:0}.asset-name b,.asset-name small,.asset-amount b,.asset-amount small{display:block}.asset-name b{font-size:11px}.asset-name small,.asset-amount small{font-size:9px;color:#8e9cab;margin-top:4px}.asset-amount{margin-left:auto;text-align:right}.asset-amount b{font-size:10px;color:#dce6ee}.asset-arrow{color:#718192;font-size:17px}.asset-action{border:1px solid #3b6665;border-radius:6px;background:#203a40;color:#67e4d2;padding:6px 9px;font-size:9px;cursor:pointer}
 .local-currency-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid #2b3441}.usd-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#2a514c;color:#7ce8d8;font-weight:900}.local-currency-row div b,.local-currency-row div small{display:block}.local-currency-row div b{font-size:11px}.local-currency-row div small{font-size:9px;color:#91a0af;margin-top:4px}.local-currency-row strong{margin-left:auto;font-size:12px}
 .wallet-show-empty{display:flex;align-items:center;gap:8px;margin-top:12px;color:#96a5b4;font-size:10px}.wallet-show-empty input{accent-color:#40d7c4}
 .wallet-transaction{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #2b3441}.transaction-symbol{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#203b3a;color:#62e4d2;font-weight:900}.wallet-transaction div b,.wallet-transaction div small{display:block}.wallet-transaction div b{font-size:10px}.wallet-transaction div small{font-size:9px;color:#91a0af;margin-top:4px}.wallet-transaction strong{margin-left:auto;font-size:11px;color:#6ce4d2}
 .wallet-empty{min-height:130px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#5cdec9}.wallet-empty>span{font-size:25px}.wallet-empty b{margin-top:9px;color:#e6edf4;font-size:11px}.wallet-empty small{margin-top:5px;color:#8c9baa;font-size:9px}
 .wallet-muted{font-size:10px;color:#8d9baa}.asset-toggle{margin-left:auto}.asset-toggle input{accent-color:#3bd7c3;width:18px;height:18px}
-.wallet-action-panel{max-width:620px;margin:24px auto;text-align:center;padding:35px}.wallet-action-icon{width:54px;height:54px;margin:0 auto 18px;display:grid;place-items:center;border-radius:15px;background:#25484b;color:#6be8d5;font-size:25px}.wallet-action-panel h2{font-size:25px;margin:9px 0}.wallet-action-panel>p{font-size:11px;color:#9aa8b7;line-height:1.7}.demo-disabled{display:flex;flex-direction:column;gap:6px;margin:20px 0;padding:15px;border:1px solid #6b5940;border-radius:9px;background:#30291f;text-align:left}.demo-disabled b{font-size:11px;color:#f3d6a7}.demo-disabled span{font-size:10px;line-height:1.7;color:#c5b69e}.wallet-disabled-button{width:100%;padding:13px;border:0;border-radius:8px;background:linear-gradient(110deg,#43dfc8,#2bb8ba);color:#09211e;font-size:11px;font-weight:900;cursor:pointer}.wallet-back-button{margin-top:14px;border:0;background:none;color:#a7b4c1;font-size:10px;cursor:pointer}
+.wallet-action-panel{max-width:620px;margin:24px auto;text-align:center;padding:35px}.wallet-action-icon{width:54px;height:54px;margin:0 auto 18px;display:grid;place-items:center;border-radius:15px;background:#25484b;color:#6be8d5;font-size:25px}.wallet-action-panel h2{font-size:25px;margin:9px 0}.wallet-action-panel>p{font-size:11px;color:#9aa8b7;line-height:1.7}.demo-disabled{display:flex;flex-direction:column;gap:6px;margin:20px 0;padding:15px;border:1px solid #6b5940;border-radius:9px;background:#30291f;text-align:left}.demo-disabled b{font-size:11px;color:#f3d6a7}.demo-disabled span{font-size:10px;line-height:1.7;color:#c5b69e}.wallet-disabled-button{width:100%;padding:13px;border:0;border-radius:8px;background:linear-gradient(110deg,#43dfc8,#2bb8ba);color:#09211e;font-size:11px;font-weight:900;cursor:pointer}.wallet-back-button{margin-top:14px;border:0;background:none;color:#a7b4c1;font-size:10px;cursor:pointer}.wallet-form-label{display:block;margin:16px 0 7px;text-align:left;color:#8fa0ae;font-size:9px;font-weight:850;letter-spacing:1px}.wallet-form-control{display:block;width:100%;min-height:43px;padding:10px 12px;border:1px solid #3b4754;border-radius:7px;background:#111923;color:#edf4fa;font-size:11px;outline:none}.wallet-form-control:focus{border-color:#4ad9c8}.receive-address{display:flex;flex-direction:column;gap:10px;margin:18px 0;padding:15px;border:1px solid #36565a;border-radius:9px;background:#14252a;text-align:left}.receive-address small{font-size:8px;letter-spacing:1px;color:#9db0b9}.receive-address code{overflow-wrap:anywhere;color:#74e6d6;font-size:11px}.receive-address button{align-self:flex-start;padding:8px 12px;border:1px solid #3c7471;border-radius:6px;background:#244744;color:#d9fffa;font-size:10px;cursor:pointer}.wallet-balance-hint{margin:10px 0;text-align:left;color:#91a2af;font-size:10px}
 .wallet-loading{margin-top:25px;padding:30px;text-align:center;color:#a3b0be}.wallet-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:35px;padding:18px 0;border-top:1px solid #2b3441;color:#788898;font-size:8px;letter-spacing:1px}.wallet-footer span:first-child{color:#e8eff5;font-weight:950;font-size:13px}.wallet-footer a{color:#53dcc9;text-decoration:none}
 @media(max-width:950px){.wallet-main{padding:0 22px}.wallet-overview-grid{grid-template-columns:1fr}}
 .wallet-mobile-nav{display:none}
