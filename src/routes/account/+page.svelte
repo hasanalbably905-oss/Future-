@@ -32,7 +32,7 @@
 <main class="account-page">
   <header class="account-head">
     <a class="brand" href="/">FUTURE</a>
-    <nav><a href="/">Lobby</a><a href="/settings">Settings</a>{#if data?.isAdmin}<a href="/admin">Control center ↗</a>{/if}</nav>
+    <nav><a href="/">Lobby</a><a href="/wallet">Wallet</a><a href="/settings">Settings</a>{#if data?.isAdmin}<a href="/admin">Control center ↗</a>{/if}</nav>
   </header>
   <section class="account-hero">
     <div><div class="eyebrow">FUTURE / ACCOUNT CENTER</div><h1>My account<span>.</span></h1><p>Your profile, wallet and account activity in one place.</p></div>
@@ -46,7 +46,7 @@
     </section>
     <section class="profile-editor panel"><div><div class="eyebrow">PROFILE DETAILS</div><h2>Personalize your profile<span>.</span></h2><p>Choose the display name shown on your account. Your sign-in email will not change.</p></div><form onsubmit={saveProfile}><label for="display-name">DISPLAY NAME</label><input id="display-name" bind:value={displayName} minlength="2" maxlength="32" placeholder="Your display name" required/><button disabled={savingProfile}>{savingProfile ? 'SAVING…' : 'SAVE PROFILE'} <span>→</span></button>{#if profileNotice}<small class:success={profileNotice==='Profile updated successfully.'} class="profile-notice">{profileNotice}</small>{/if}</form></section>
     <section class="stat-grid">
-      <article class="stat-card balance-card"><div class="balance-top"><span class="wallet-mark">▣</span><small>MY WALLET</small><span class="demo-label">DEMO CREDITS</span></div><strong>{money(data.balance)}</strong><span>Available balance · complimentary credits, no cash value</span><div class="balance-actions"><a href="/settings">Wallet activity <b>↗</b></a><span>USD <i>•</i> Balance</span></div></article>
+      <article class="stat-card balance-card"><div class="balance-top"><span class="wallet-mark">▣</span><small>MY WALLET</small><span class="demo-label">DEMO CREDITS</span></div><strong>{money(data.balance)}</strong><span>Available balance · complimentary credits, no cash value</span><div class="balance-actions"><a href="/wallet?tab=transactions">Wallet activity <b>↗</b></a><span>USD <i>•</i> Balance</span></div></article>
       <article class="stat-card"><small>MEMBERSHIP</small><strong>{data.isVip ? 'VIP' : 'PLAYER'}</strong><span>{data.isVip ? 'Exclusive member access' : 'Standard Future access'}</span></article>
       <article class="stat-card"><small>WALLET ADJUSTMENTS</small><strong>{data.transactions?.length || 0}</strong><span>Recent admin wallet operations</span></article>
     </section>
@@ -54,7 +54,7 @@
       <section class="vip-panel panel"><div class="vip-icon"></div><div><div class="eyebrow">EXCLUSIVE MEMBER BENEFITS</div><h2>Welcome to Future VIP.</h2><p>Your account includes the VIP badge, access to the private member area and full administrator control tools.</p></div><a href="/admin">OPEN CONTROL CENTER ↗</a></section>
     {/if}
     <section class="activity panel">
-      <div class="section-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h2>Wallet history<span>.</span></h2></div><a href="/settings">Account settings ↗</a></div>
+      <div class="section-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h2>Wallet history<span>.</span></h2></div><a href="/wallet">Wallet ↗</a> <a href="/settings">Account settings ↗</a></div>
       {#if data.transactions?.length}
         <div class="table-scroll"><table><thead><tr><th>OPERATION</th><th>AMOUNT</th><th>PREVIOUS</th><th>NEW BALANCE</th><th>DATE</th></tr></thead><tbody>
           {#each data.transactions as tx}<tr><td><b>{tx.action}</b><small>{tx.adminUsername || 'Future admin'}</small></td><td>{money(tx.amount)}</td><td>{money(tx.oldBalance)}</td><td>{money(tx.newBalance)}</td><td>{date(tx.createdAt)}</td></tr>{/each}
