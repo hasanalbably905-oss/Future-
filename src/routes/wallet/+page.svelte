@@ -175,12 +175,15 @@
       </section>
       <section class="wallet-panel transaction-panel">
         <div class="wallet-panel-heading"><div><small>RECENT ACTIVITY</small><h2>Transactions</h2></div><button class="manage-link" onclick={() => chooseTab('transactions')}>View all ↗</button></div>
-        {#if transactions.length}
-          {#each transactions.slice(0,5) as tx}
-            <div class="wallet-transaction"><span class="transaction-symbol">{tx.action==='subtract'?'−':'+'}</span><div><b>{tx.action==='subtract'?'Balance adjustment':'Balance adjustment'}</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'}</small></div><strong>{tx.action==='subtract'?'−':'+'}{money(tx.amount)}</strong></div>
+        {#if transfers.length || transactions.length}
+          {#each transfers.slice(0,5) as tx}
+            <div class="wallet-transaction"><span class="transaction-symbol">{tx.direction==='sent'?'−':'+'}</span><div><b>{tx.direction==='sent'?'Sent':'Received'} {tx.currency}</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'}</small></div><strong>{tx.direction==='sent'?'−':'+'}{Number(tx.amount).toLocaleString('en-US',{maximumFractionDigits:8})} {tx.currency}</strong></div>
+          {/each}
+          {#each transactions.slice(0,Math.max(0,5-transfers.length)) as tx}
+            <div class="wallet-transaction"><span class="transaction-symbol">{tx.action==='subtract'?'−':'+'}</span><div><b>Demo balance adjustment</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'}</small></div><strong>{tx.action==='subtract'?'−':'+'}{money(tx.amount)}</strong></div>
           {/each}
         {:else}
-          <div class="wallet-empty"><span>▤</span><b>No transactions yet</b><small>Your recorded wallet adjustments will appear here.</small></div>
+          <div class="wallet-empty"><span>▤</span><b>No transactions yet</b><small>Your transfers and wallet adjustments will appear here.</small></div>
         {/if}
       </section>
     {:else if active === 'manage'}
