@@ -116,19 +116,8 @@
         {:else if active==='statistics'}
           <div class="settings-card"><h3>Account statistics</h3><p class="card-help">A summary of the information currently recorded by Future.</p>
             <div class="detail-row"><div><small>MEMBER SINCE</small><b>{joined}</b></div></div>
-            <div class="detail-row"><div><small>WALLET ADJUSTMENTS</small><b>{transactionHistory.length}</b></div></div>
             <div class="detail-row"><div><small>MEMBERSHIP</small><b>{isVip?'VIP':'Standard player'}</b></div></div>
             <div class="empty-state"><span>▥</span><b>Game statistics are not available yet</b><small>Game-round tracking has not been enabled.</small></div>
-          </div>
-        {:else if active==='transactions'}
-          <div class="settings-card"><h3>Transactions</h3><p class="card-help">Recent wallet adjustments. Individual game rounds are not currently recorded here.</p>
-            {#if transactionHistory.length}
-              <div class="activity-list">{#each transactionHistory as tx}
-                <div class="activity-row"><div><b>{tx.action}</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'}</small></div><strong>{tx.action==='subtract'?'−':'+'}{money(tx.amount)}</strong></div>
-              {/each}</div>
-            {:else}
-              <div class="empty-state"><span>↕</span><b>No transactions yet</b><small>Administrative wallet changes will appear here.</small></div>
-            {/if}
           </div>
         {/if}
       </section>
