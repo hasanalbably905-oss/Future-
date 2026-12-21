@@ -21,6 +21,13 @@
   let resetPassword = '';
   let resetConfirm = '';
 
+  const gameCards = [
+    { name: 'Crash', category: 'Popular', description: 'Ride the multiplier. Cash out in time.', href: '/games/crash', art: 'crash', tag: 'TRENDING', icon: '↗' },
+    { name: 'Mines', category: 'Originals', description: 'Find the safe tiles and avoid the mines.', href: '/games/mines', art: 'mines', tag: 'ORIGINAL', icon: '✳' },
+    { name: 'Keno', category: 'Numbers', description: 'Pick your numbers and watch the draw.', href: '/games/keno', art: 'keno', tag: 'POPULAR', icon: '▦' },
+    { name: 'Plinko', category: 'Originals', description: 'Drop the ball through the multiplier board.', href: '/games/plinko', art: 'plinko', tag: 'ORIGINAL', icon: '⠿' },
+    { name: 'Slide', category: 'Arcade', description: 'Set a target and see where the slide lands.', href: '/games/slide', art: 'slide', tag: 'INSTANT', icon: '⌁' }
+  ];
   const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   async function refreshAccount() {
     const meResponse = await fetch('/api/me');
@@ -133,185 +140,150 @@
 </script>
 
 <svelte:head>
-  <title>Future — The Arcade</title>
-  <meta name="description" content="Explore the Future arcade." />
+  <title>Future — Play your next move</title>
+  <meta name="description" content="Future is a modern demo arcade. Play with complimentary credits." />
+  <meta name="theme-color" content="#101116" />
 </svelte:head>
 
-<div class="app-shell">
-  <aside class:mobile-open={mobileMenu} class="sidebar">
-    <a class="logo" href="/">FUTURE</a>
-    <div class="side-label">LOBBY</div>
-    <a class="side-link active" href="/"><span>⌂</span> Home</a>
-    <a class="side-link" href="#games"><span>▦</span> All games</a>
-    <a class="side-link" href="#popular"><span>↗</span> Popular games</a>
-    <a class="side-link" href="#originals"><span>◈</span> Originals</a>
-    <div class="side-label space-top">YOUR ACCOUNT</div>
+<div class="future-app">
+  <aside class:mobile-open={mobileMenu} class="future-sidebar">
+    <a class="future-logo" href="/"><span class="logo-mark">F</span><span>FUTURE<small>ARCADE</small></span></a>
+    <div class="side-caption">MENU</div>
+    <a class="nav-item active" href="/"><span class="nav-icon">⌂</span><span>Lobby</span><i>⌂</i></a>
+    <a class="nav-item" href="#games"><span class="nav-icon">▦</span><span>All games</span></a>
+    <a class="nav-item" href="#popular"><span class="nav-icon">↗</span><span>Popular</span></a>
+    <a class="nav-item" href="#originals"><span class="nav-icon">✦</span><span>Originals</span></a>
+    <div class="side-caption account-caption">YOUR ACCOUNT</div>
     {#if signedIn}
-      <a class="side-link" href="/wallet"><span>◉</span> Wallet</a>
-      <a class="side-link" href="/wallet?tab=transactions"><span>↗</span> Transactions</a>
-      <a class="side-link" href="/account"><span></span> VIP & rewards</a>
+      <a class="nav-item" href="/wallet"><span class="nav-icon">▣</span><span>Wallet</span></a>
+      <a class="nav-item" href="/wallet?tab=transactions"><span class="nav-icon">⇄</span><span>Transactions</span></a>
+      <a class="nav-item" href="/account"><span class="nav-icon">◉</span><span>Profile</span></a>
     {:else}
-      <a class="side-link" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span>◉</span> Sign in</a>
+      <button class="nav-item nav-button" onclick={() => openAuth('login')}><span class="nav-icon">◉</span><span>Sign in</span></button>
     {/if}
-    <div class="side-label space-top">DISCOVER</div>\n    <a class="side-link" href="/wallet"><span>＄</span> Wallet & balances</a>
-    <a class="side-link" href="#games"><span>♧</span> Arcade</a>
-    <a class="side-link" href="#games"><span>◎</span> Number games</a>
-    <a class="side-link" href="/settings"><span>⚙</span> Settings</a>
-    <div class="sidebar-bottom">
-      <div class="demo-note"><span class="demo-pulse"></span><div><b>FUTURE ARCADE</b><small>Play with free credits</small></div></div>
-      <div class="side-foot">FUTURE © 2026<br/>YOUR ARCADE EXPERIENCE</div>
-    </div>
+    <div class="side-caption account-caption">PREFERENCES</div>
+    <a class="nav-item" href="/settings"><span class="nav-icon">⚙</span><span>Settings</span></a>
+    {#if isAdmin}<a class="nav-item admin-link" href="/admin"><span class="nav-icon">♜</span><span>Admin center</span></a>{/if}
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-promo"><div class="promo-orb">✦</div><b>YOUR NEXT SESSION</b><p>Discover original games and play with complimentary credits.</p><a href="#games">Explore games <span>↗</span></a></div>
+    <div class="sidebar-foot"><span class="live-dot"></span> FUTURE ARCADE <small>DEMO MODE</small></div>
   </aside>
 
-  <main class="main-area">
-    <header class="topbar">
-      <button class="mobile-menu" aria-label="Open menu" onclick={() => mobileMenu = !mobileMenu}>☰</button>
-      <div class="topbar-left">
-        <div class="lobby-top-links"><div class="lobby-mode-switch"><a class="active" href="/">CASINO</a><span>SPORTSBOOK <i>COMING SOON</i></span></div><div class="crumb">FUTURE <span>/</span> LOBBY</div></div>
-        <label class="lobby-search" aria-label="Search games"><span>⌕</span><input bind:value={gameSearch} placeholder="Search games..." /></label>
-      </div>
-      <div class="top-right">
+  <main class="future-main">
+    <header class="future-header">
+      <button class="mobile-menu-btn" aria-label="Open menu" onclick={() => mobileMenu = !mobileMenu}>☰</button>
+      <div class="header-breadcrumb"><span>FUTURE</span><i>/</i> LOBBY</div>
+      <label class="header-search"><span>⌕</span><input bind:value={gameSearch} placeholder="Search games..." aria-label="Search games"/><kbd>⌘ K</kbd></label>
+      <div class="header-actions">
         {#if signedIn}
-          <a class="wallet-chip" href="/wallet" aria-label="Open wallet"><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>{money(balance)}</b></div><span class="wallet-chevron">↗</span></a>
-          {#if isVip}<a class="vip-badge" href="/account"> VIP</a>{/if}
-          <a class="profile-orb" href="/settings" aria-label="Open profile settings" title="Profile settings"><span>{currentEmail.slice(0,1).toUpperCase()}</span><i></i></a>
-          <button class="outline-btn" onclick={logout}>Log out</button>
+          <a class="header-balance" href="/wallet"><span class="balance-icon">$</span><span><small>DEMO BALANCE</small><b>{money(balance)}</b></span><i>⌄</i></a>
+          <a class="header-avatar" href="/account" title={currentEmail}>{currentEmail.slice(0,1).toUpperCase()}</a>
+          <button class="header-logout" onclick={logout}>Log out</button>
         {:else}
-          <a class="wallet-chip guest-wallet" href="#games" onclick={(e) => { e.preventDefault(); openAuth('login'); }}><span class="wallet-icon">＄</span><div><small>YOUR BALANCE</small><b>$0.00</b></div></a>
-          <button class="primary-btn small-btn" onclick={() => openAuth('login')}>Sign in <span>↗</span></button>
+          <button class="header-login" onclick={() => openAuth('login')}>Log in</button>
+          <button class="header-signup" onclick={() => openAuth('register')}>Create account <span>↗</span></button>
         {/if}
       </div>
     </header>
 
-    <section class="lobby-welcome">
-      <div class="lobby-welcome-copy">
-        <div class="overline"><span class="green-dot"></span> WELCOME TO FUTURE CASINO</div>
-        <h1>Find your next favourite.</h1>
-        <p>Explore Originals, discover popular games and enjoy the Future arcade.</p>
-      </div>
-      <div class="lobby-welcome-art" aria-hidden="true"><div class="lobby-orbit"></div><div class="lobby-orbit second"></div><div class="lobby-token"></div></div>
-      <a class="lobby-feature-link" href="#originals">EXPLORE ORIGINALS <span>↗</span></a>
-    </section>
-    <nav class="lobby-categories" aria-label="Game categories">
-      <button class:selected={gameCategory === 'All'} onclick={() => gameCategory = 'All'}> All games</button>
-      <button class:selected={gameCategory === 'Originals'} onclick={() => gameCategory = 'Originals'}>◈ Originals</button>
-      <button class:selected={gameCategory === 'Popular'} onclick={() => gameCategory = 'Popular'}>🔥 Popular</button>
-      <button class:selected={gameCategory === 'Arcade'} onclick={() => gameCategory = 'Arcade'}>▦ Arcade</button>
-      <button class:selected={gameCategory === 'Numbers'} onclick={() => gameCategory = 'Numbers'}>◎ Numbers</button>
-    </nav>
-    <section class="games-section" id="games">
-      <div class="section-top">
-        <div><div class="overline">PICK YOUR EXPERIENCE</div><h2>Explore games<span>.</span></h2></div>
-        <a class="view-all" href="#games">VIEW ALL <span>↗</span></a>
-      </div>
-      <div class="advertising-grid" aria-label="Featured game promotions">
-        <a class="game-ad" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div><small>FEATURED EXPERIENCE · 01</small><h3>Take off with Crash</h3><p>Follow the multiplier and choose your moment.</p></div><span class="ad-cta">PLAY NOW ↗</span><span class="ad-glow"></span>
-        </a>
-        <a class="game-ad secondary" href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div><small>NUMBER SPOTLIGHT · 02</small><h3>Your numbers. Your turn.</h3><p>Discover the Keno draw experience.</p></div><span class="ad-cta">EXPLORE ↗</span>
-        </a>
-      </div>
-      <div class="section-top originals-heading" id="originals"><div><div class="overline">MADE FOR THE FUTURE</div><h2>Future <span>Originals.</span></h2></div><span class="view-all">EXCLUSIVE GAMES</span></div>
-      {#if isVip}
-        <section class="vip-lounge"><div><div class="vip-eyebrow"> PRIVATE MEMBER AREA</div><h3>Welcome to the VIP lounge.</h3><p>Exclusive member styling, account tools and priority access are enabled for this account.</p></div><a href="/account">OPEN VIP ACCOUNT ↗</a><span class="vip-glow"></span></section>
-      {/if}
-      <div class="filter-row"><button class:active={gameCategory === 'All'} class="filter" onclick={() => gameCategory = 'All'}>All games <b>05</b></button><button class:active={gameCategory === 'Arcade'} class="filter" onclick={() => gameCategory = 'Arcade'}>Arcade</button><button class:active={gameCategory === 'Numbers'} class="filter" onclick={() => gameCategory = 'Numbers'}>Numbers</button><button class:active={gameCategory === 'Popular'} class="filter" onclick={() => gameCategory = 'Popular'}>Featured</button></div>
-      <div class="game-grid" id="popular">
-        <a class="game-card crash-card" class:hidden={!gameMatches('Crash', 'ARCADE')} href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image crash-image"><img src="/images/crash.svg" alt="Crash game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback crash-fallback"><span class="rocket">↗</span><div class="trail"></div></div><span class="image-tag">FEATURED</span><span class="game-number">01</span></div>
-          <div class="game-info"><div><div class="game-category">ARCADE · MULTIPLIER</div><h3>Crash</h3><p>Watch the multiplier rise. Choose your moment.</p></div><span class="play-circle">↗</span></div>
-        </a>
-        <a class="game-card keno-card" class:hidden={!gameMatches('Keno', 'Numbers')} href={signedIn ? '/games/keno' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image keno-image"><img src="/images/keno.svg" alt="Keno game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><div class="image-fallback keno-fallback"><div class="number-art"><i>07</i><i>12</i><i>24</i><i>31</i><i>38</i></div></div><span class="image-tag purple-tag">NUMBER GAME</span><span class="game-number">02</span></div>
-          <div class="game-info"><div><div class="game-category">NUMBERS · DRAW</div><h3>Keno</h3><p>Pick your numbers and see what the draw brings.</p></div><span class="play-circle">↗</span></div>
-        </a>
+    <div class="page-content">
+      <section class="hero-panel">
+        <div class="hero-copy">
+          <div class="hero-eyebrow"><span class="live-dot"></span> THE FUTURE STARTS HERE</div>
+          <h1>Make your<br/><em>next move.</em></h1>
+          <p>Discover original games, explore new experiences and play your way in the Future arcade.</p>
+          <div class="hero-actions"><a class="hero-primary" href="#games">Explore games <span>↗</span></a><span class="hero-note">FREE DEMO CREDITS · NO CASH VALUE</span></div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div><div class="hero-ring ring-three"></div>
+          <div class="hero-core"><span>F</span></div><div class="hero-chip chip-one">✦</div><div class="hero-chip chip-two">↗</div>
+          <div class="hero-float float-a"><small>FUTURE ORIGINALS</small><b>PLAY DIFFERENT.</b></div>
+          <div class="hero-float float-b"><i></i> ARCADE ONLINE</div>
+        </div>
+        <div class="hero-bottom"><span>01 <i>/</i> 05</span><span>BUILT FOR THE NEXT GENERATION</span></div>
+      </section>
 
-        <a class="game-card" class:hidden={!gameMatches('Mines', 'ARCADE')} href={signedIn ? '/games/mines' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image"><img src="/images/mines.svg" alt="Mines game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">STRATEGY</span><span class="game-number">03</span></div>
-          <div class="game-info"><div><div class="game-category">ARCADE · GRID</div><h3>Mines</h3><p>Find safe tiles and cash out before a mine.</p></div><span class="play-circle">↗</span></div>
-        </a>
-        <a class="game-card" class:hidden={!gameMatches('Plinko', 'ARCADE')} href={signedIn ? '/games/plinko' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image"><img src="/images/plinko.svg" alt="Plinko game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">BALL DROP</span><span class="game-number">04</span></div>
-          <div class="game-info"><div><div class="game-category">ARCADE · MULTIPLIER</div><h3>Plinko</h3><p>Drop the ball and land on a multiplier.</p></div><span class="play-circle">↗</span></div>
-        </a>
-        <a class="game-card" class:hidden={!gameMatches('Slide', 'ARCADE')} href={signedIn ? '/games/slide' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
-          <div class="game-image"><img src="/images/slide.svg" alt="Slide game artwork" onerror={(e) => e.currentTarget.style.display='none'}/><span class="image-tag">MULTIPLIER</span><span class="game-number">05</span></div>
-          <div class="game-info"><div><div class="game-category">ARCADE · TARGET</div><h3>Slide</h3><p>Choose a target and try to beat the result.</p></div><span class="play-circle">↗</span></div>
-        </a>
-      </div>
-    </section>
+      <section class="quick-strip">
+        <a href="#popular"><span class="quick-icon">↗</span><span><b>Popular games</b><small>See what's trending</small></span><i>→</i></a>
+        <a href="#originals"><span class="quick-icon">✦</span><span><b>Future Originals</b><small>Only on Future</small></span><i>→</i></a>
+        <a href="/wallet"><span class="quick-icon">▣</span><span><b>Your wallet</b><small>Manage demo credits</small></span><i>→</i></a>
+      </section>
 
-    <footer class="footer"><span>FUTURE</span><span>NO CASH VALUE · NO DEPOSITS OR WITHDRAWALS</span><span>BUILT FOR THE NEXT GENERATION</span></footer>
+      <section class="featured-section" id="popular">
+        <div class="section-heading"><div><small>HANDPICKED FOR YOU</small><h2>Featured <em>games</em></h2></div><a href="#games">VIEW ALL <span>↗</span></a></div>
+        <div class="featured-grid">
+          <a class="feature-card feature-crash" href={signedIn ? '/games/crash' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+            <div class="feature-art crash-art"><div class="crash-sun"></div><div class="crash-trajectory"></div><div class="crash-plane">✈</div><span class="art-label">01 / MULTIPLIER</span></div>
+            <div class="feature-info"><div><small>FUTURE ORIGINAL</small><h3>Crash</h3><p>How far will you fly?</p></div><span class="feature-play">↗</span></div>
+          </a>
+          <a class="feature-card feature-mines" href={signedIn ? '/games/mines' : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+            <div class="feature-art mines-art"><div class="mine-grid-art">{#each Array.from({length:25}) as _,i}<span class:mine-lit={[2,6,8,12,16,18,22].includes(i)}>{[2,6,8,12,16,18,22].includes(i) ? '✦' : ''}</span>{/each}</div><span class="art-label">02 / STRATEGY</span></div>
+            <div class="feature-info"><div><small>FUTURE ORIGINAL</small><h3>Mines</h3><p>Trust your instincts.</p></div><span class="feature-play">↗</span></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading"><div><small>FIND YOUR GAME</small><h2>Explore the <em>arcade</em></h2></div><span class="game-count">05 GAMES AVAILABLE</span></div>
+        <div class="game-filters">
+          {#each ['All','Popular','Originals','Numbers','Arcade'] as category}
+            <button class:active={gameCategory===category} onclick={() => gameCategory=category}>{category}</button>
+          {/each}
+        </div>
+        <div class="arcade-grid">
+          {#each gameCards.filter(g => gameMatches(g.name,g.category)) as game}
+            <a class="arcade-card" href={signedIn ? game.href : '#'} onclick={(e) => { if (!signedIn) { e.preventDefault(); openAuth('login'); } }}>
+              <div class="arcade-art art-{game.art}">
+                <span class="arcade-tag">{game.tag}</span><span class="arcade-symbol">{game.icon}</span><span class="arcade-art-name">{game.name.toUpperCase()}</span><span class="arcade-open">↗</span>
+              </div>
+              <div class="arcade-card-info"><div><h3>{game.name}</h3><p>{game.description}</p></div><span>PLAY</span></div>
+            </a>
+          {/each}
+          {#if gameCards.filter(g => gameMatches(g.name,g.category)).length === 0}
+            <div class="no-games">No games found. Try another search.</div>
+          {/if}
+        </div>
+      </section>
+
+      <section class="originals-banner" id="originals"><div class="originals-symbol">F.</div><div><small>EXCLUSIVE TO FUTURE</small><h2>Original games.<br/><em>New possibilities.</em></h2><p>Explore a growing collection of games built for the Future arcade.</p></div><a href="#games">DISCOVER ORIGINALS <span>↗</span></a></section>
+      <footer class="future-footer"><a class="future-logo footer-logo" href="/"><span class="logo-mark">F</span><span>FUTURE<small>ARCADE</small></span></a><span>DEMO CREDITS ONLY · NO CASH VALUE</span><span>© FUTURE 2026</span></footer>
+    </div>
   </main>
 
-  <nav class="future-mobile-nav" aria-label="Main navigation">
-    <button onclick={() => mobileMenu = true}><span>☰</span><small>Menu</small></button>
-    <a class="current" href="/"><span>⌂</span><small>Casino</small></a>
-    <a href="/wallet"><span>▣</span><small>Wallet</small></a>
-    <a href="/account"><span>◇</span><small>Rewards</small></a>
-    <a href="/settings"><span>◉</span><small>Account</small></a>
+  <nav class="mobile-bottom-nav">
+    <a class="current" href="/"><span>⌂</span><small>Lobby</small></a><a href="#games"><span>▦</span><small>Games</small></a><a href="/wallet"><span>▣</span><small>Wallet</small></a><a href="/account"><span>◉</span><small>Account</small></a>
   </nav>
 </div>
 
 {#if authOpen}
-  <div class="auth-backdrop" role="presentation" onclick={(e) => { if (e.target === e.currentTarget && signedIn) authOpen = false; }}>
-    <dialog open class="auth-card auth-card-modern" aria-modal="true" aria-labelledby="auth-title">
-      <section class="auth-visual" aria-label="Future arcade">
-        <div class="visual-orbit visual-orbit-a"></div><div class="visual-orbit visual-orbit-b"></div>
-        <div class="visual-brand">FUTURE</div>
-        <div class="visual-center"><div class="visual-emblem"></div><div class="visual-kicker">THE ARCADE EXPERIENCE</div><h2>Make your<br/>next move.</h2><p>One account. A whole new world of play.</p></div>
-        <div class="visual-bottom"><span class="visual-live"></span><div><b>PLAY YOUR WAY</b><small>Explore games with complimentary credits</small></div></div>
-        <div class="visual-decoration">FUTURE / 2026</div>
-      </section>
-      <section class="auth-content">
-      <div class="auth-top"><a class="logo" href="/">FUTURE</a><span class="secure-label"><i></i> SECURE ACCESS</span></div>
-      <div class="auth-mark"></div>
-      <div class="overline centered">YOUR NEXT SESSION STARTS HERE</div>
-      <h2 id="auth-title">{authMode === 'login' ? 'Welcome back.' : authMode === 'register' ? 'Create your account.' : authMode === 'forgot' ? 'Reset your password.' : 'Choose a new password.'}</h2>
-      <p class="auth-desc">{authMode === 'login' ? 'Sign in to pick up where you left off.' : authMode === 'register' ? 'Create an account and enter the Future arcade.' : authMode === 'forgot' ? 'We’ll email you a secure password reset link.' : 'Your new password must be at least 8 characters.'}</p>
-      {#if authMode === 'login' || authMode === 'register'}
-        {#if googleEnabled}
-          <button class="google-auth" type="button" onclick={() => window.location.assign('/api/auth/google')}><span class="google-g">G</span> Continue with Google</button>
-          <div class="auth-divider"><span></span> OR CONTINUE WITH EMAIL <span></span></div>
+  <div class="auth-overlay" role="presentation" onclick={(e) => { if (e.target === e.currentTarget && signedIn) authOpen = false; }}>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="auth-close" aria-label="Close" onclick={() => { if (signedIn) authOpen=false; }}>×</button>
+      <div class="auth-art"><div class="auth-art-logo">F</div><div class="auth-art-lines"></div><small>WELCOME TO THE FUTURE</small><h2>One world.<br/><em>Many ways to play.</em></h2><p>Your next session is one step away.</p></div>
+      <div class="auth-form-area">
+        <a class="future-logo auth-logo" href="/"><span class="logo-mark">F</span><span>FUTURE<small>ARCADE</small></span></a>
+        <div class="auth-kicker">SECURE ACCOUNT ACCESS</div>
+        <h2 id="auth-title">{authMode === 'login' ? 'Welcome back.' : authMode === 'register' ? 'Create account.' : authMode === 'forgot' ? 'Reset password.' : 'Choose a new password.'}</h2>
+        <p class="auth-intro">{authMode === 'login' ? 'Log in and get back into the arcade.' : authMode === 'register' ? 'Join Future and explore the games.' : authMode === 'forgot' ? 'We will send you a secure reset link.' : 'Choose a strong new password.'}</p>
+        {#if authMode === 'login' || authMode === 'register'}
+          {#if googleEnabled}<button class="google-button" type="button" onclick={() => window.location.assign('/api/auth/google')}><b>G</b> Continue with Google</button><div class="auth-or"><span></span> OR WITH EMAIL <span></span></div>{/if}
+          <div class="auth-switch-tabs"><button class:active={authMode==='login'} onclick={() => {authMode='login';message='';}}>LOG IN</button><button class:active={authMode==='register'} onclick={() => {authMode='register';message='';}}>SIGN UP</button></div>
+          <form onsubmit={submitAuth}>
+            <label for="auth-email">EMAIL ADDRESS</label><input id="auth-email" type="email" bind:value={email} placeholder="you@example.com" autocomplete="username" required/>
+            <label for="auth-password">PASSWORD</label><input id="auth-password" type="password" bind:value={password} placeholder="At least 8 characters" minlength="8" maxlength="128" autocomplete={authMode==='login'?'current-password':'new-password'} required/>
+            {#if authMode==='login'}<button type="button" class="forgot-button" onclick={() => {authMode='forgot';message='';}}>Forgot password?</button>{/if}
+            {#if message}<p class="auth-message">{message}</p>{/if}
+            <button class="auth-submit-button" disabled={busy}>{busy?'PLEASE WAIT…':authMode==='login'?'LOG IN TO FUTURE':'CREATE ACCOUNT'} <span>↗</span></button>
+          </form>
+        {:else if authMode === 'forgot'}
+          <form onsubmit={submitForgot}><label for="auth-email">EMAIL ADDRESS</label><input id="auth-email" type="email" bind:value={email} placeholder="you@example.com" autocomplete="email" required/>{#if message}<p class="auth-message">{message}</p>{/if}<button class="auth-submit-button" disabled={busy || !emailEnabled}>{busy?'SENDING…':'SEND RESET LINK'} <span>↗</span></button>{#if !emailEnabled}<p class="auth-muted">Password reset email is not configured yet.</p>{/if}</form>
+          <button class="back-login" onclick={() => {authMode='login';message='';}}>← Back to log in</button>
+        {:else}
+          <form onsubmit={submitReset}><label for="new-password">NEW PASSWORD</label><input id="new-password" type="password" bind:value={resetPassword} placeholder="At least 8 characters" minlength="8" maxlength="128" autocomplete="new-password" required/><label for="confirm-password">CONFIRM PASSWORD</label><input id="confirm-password" type="password" bind:value={resetConfirm} placeholder="Enter it again" minlength="8" maxlength="128" autocomplete="new-password" required/>{#if message}<p class="auth-message">{message}</p>{/if}<button class="auth-submit-button" disabled={busy}>{busy?'UPDATING…':'UPDATE PASSWORD'} <span>↗</span></button></form>
         {/if}
-        <div class="auth-tabs">
-          <button class:active={authMode === 'login'} onclick={() => { authMode = 'login'; message = ''; }}>LOG IN</button>
-          <button class:active={authMode === 'register'} onclick={() => { authMode = 'register'; message = ''; }}>SIGN UP</button>
-        </div>
-        <form onsubmit={submitAuth}>
-          <label for="email">EMAIL ADDRESS</label>
-          <input id="email" type="email" bind:value={email} placeholder="you@example.com" autocomplete="username" required/>
-          <label for="password">PASSWORD</label>
-          <input id="password" type="password" bind:value={password} placeholder="At least 8 characters" minlength="8" maxlength="128" autocomplete={authMode === 'login' ? 'current-password' : 'new-password'} required/>
-          {#if authMode === 'login'}<button class="forgot-link" type="button" onclick={() => { authMode = 'forgot'; message = ''; }}>Forgot password?</button>{/if}
-          {#if message}<p class="auth-error">{message}</p>{/if}
-          <button class="primary-btn auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT…' : authMode === 'login' ? 'LOG IN' : 'CREATE ACCOUNT'} <span>→</span></button>
-        </form>
-      {:else if authMode === 'forgot'}
-        <form onsubmit={submitForgot}>
-          <label for="email">EMAIL ADDRESS</label>
-          <input id="email" type="email" bind:value={email} placeholder="you@example.com" autocomplete="email" required/>
-          {#if message}<p class:auth-success={message.startsWith('If that email')} class="auth-error">{message}</p>{/if}
-          <button class="primary-btn auth-submit" disabled={busy || !emailEnabled}>{busy ? 'SENDING…' : 'SEND RESET LINK'} <span>→</span></button>
-          {#if !emailEnabled}<p class="auth-hint">Password reset email is not configured yet. The site owner must add the email service settings.</p>{/if}
-        </form>
-        <div class="auth-switch"><button onclick={() => { authMode = 'login'; message = ''; }}>← Back to log in</button></div>
-      {:else}
-        <form onsubmit={submitReset}>
-          <label for="new-password">NEW PASSWORD</label>
-          <input id="new-password" type="password" bind:value={resetPassword} placeholder="At least 8 characters" minlength="8" maxlength="128" autocomplete="new-password" required/>
-          <label for="confirm-password">CONFIRM PASSWORD</label>
-          <input id="confirm-password" type="password" bind:value={resetConfirm} placeholder="Enter it again" minlength="8" maxlength="128" autocomplete="new-password" required/>
-          {#if message}<p class="auth-error">{message}</p>{/if}
-          <button class="primary-btn auth-submit" disabled={busy}>{busy ? 'UPDATING…' : 'UPDATE PASSWORD'} <span>→</span></button>
-        </form>
-      {/if}
-      {#if authMode === 'login' || authMode === 'register'}
-        <div class="auth-switch">{authMode === 'login' ? 'New to Future?' : 'Already have an account?'} <button onclick={() => { authMode = authMode === 'login' ? 'register' : 'login'; message = ''; }}>{authMode === 'login' ? 'Create account' : 'Log in'}</button></div>
-      {/if}
-      <div class="auth-disclaimer">NO DEPOSITS OR WITHDRAWALS</div>
-      </section>
-    </dialog>
+        {#if authMode==='login' || authMode==='register'}<div class="auth-switch-line">{authMode==='login'?'New to Future?':'Already have an account?'} <button onclick={() => {authMode=authMode==='login'?'register':'login';message='';}}>{authMode==='login'?'Create an account':'Log in'}</button></div>{/if}
+        <div class="auth-footnote">COMPLIMENTARY DEMO CREDITS · NO CASH VALUE</div>
+      </div>
+    </section>
   </div>
 {/if}
