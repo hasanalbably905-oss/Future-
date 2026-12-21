@@ -743,3 +743,188 @@ body{background:radial-gradient(ellipse at 70% -12%,#1e455055,transparent 38%),#
   .thrill-mobile-nav .current{color:#58e1ce}
   .main-area{padding-bottom:74px!important}
 }
+
+
+/* FUTURE — Rainbet-inspired full visual system (original branding) */
+:root{
+ color-scheme:dark;
+ --bg:#0b111b;--panel:#131d2a;--line:#263548;
+ --green:#35d7c5;--green2:#20bcae;--purple:#35a9ed;
+ --rb-bg:#0b111b;--rb-panel:#131d2a;--rb-panel2:#192638;
+ --rb-line:#28394d;--rb-text:#edf4fb;--rb-muted:#91a3b8;
+ --rb-blue:#2787ed;--rb-cyan:#35d7c5;
+}
+html,body{background:#0b111b!important;color:#edf4fb}
+body{background:radial-gradient(ellipse at 65% -10%,#173c5c55,transparent 38%),#0b111b!important}
+button,input,select,textarea{font-family:inherit}
+.app-shell,.main-area{background:transparent}
+.sidebar,.wallet-sidebar{background:#0e1723!important;border-color:#25364a!important}
+.logo,.wallet-brand,.brand{color:#f5f9ff!important}
+.logo span,.wallet-brand span,.brand span,.footer>span:first-child span{color:#38d9ca!important}
+.side-label,.wallet-nav-label{color:#71869e!important}
+.side-link,.wallet-nav{color:#a9b9ca!important}
+.side-link span,.wallet-nav span{color:#8298b0!important}
+.side-link:hover,.side-link.active,.wallet-nav:hover,.wallet-nav.selected{background:#172b40!important;color:#f0fbff!important;box-shadow:inset 3px 0 #36d7c6!important}
+.demo-note,.wallet-sidebar-bottom{background:#142334!important;border-color:#2b4358!important}
+.demo-pulse,.green-dot,.online-indicator{background:#35d7c5!important;box-shadow:0 0 12px #35d7c588!important}
+.side-foot,.footer{color:#73879b!important}
+.main-area{color:#edf4fb!important}
+.topbar,.wallet-header,.settings-header,.account-head{border-color:#27384c!important}
+.crumb,.wallet-breadcrumb{color:#b6c5d5!important}
+.crumb span{color:#61768e!important}
+.lobby-search{background:#131f2d!important;border-color:#2b4055!important;color:#a8bbcf!important}
+.lobby-search input{color:#f2f7fc!important}
+.lobby-search input::placeholder{color:#748aa2!important}
+.wallet-chip,.wallet-total,.wallet-balance-card{background:linear-gradient(135deg,#172c40,#142333)!important;border-color:#31516a!important}
+.wallet-icon{background:#1d4053!important;color:#43dfcf!important}
+.wallet-chip small,.wallet-total small{color:#9bb0c4!important}
+.wallet-chip b,.wallet-total strong{color:#f1f8ff!important}
+.profile-orb,.avatar{background:#21465a!important;color:#72e9dc!important;border-color:#39758b!important}
+.outline-btn{background:#152437!important;border-color:#30465e!important;color:#d3dfeb!important}
+.primary-btn,.save-btn,.profile-editor button{background:linear-gradient(110deg,#39dfcd,#249fe0)!important;color:#061a25!important;box-shadow:0 7px 24px #1eb8c52b!important}
+.primary-btn:hover,.save-btn:hover,.profile-editor button:hover{background:linear-gradient(110deg,#62efdf,#43b5f4)!important}
+.vip-badge,.vip-tag,.status-tag{background:#183b42!important;border-color:#34777a!important;color:#8ceee2!important}
+.lobby-welcome{position:relative!important;min-height:245px!important;margin:23px 0 16px!important;padding:34px 36px!important;overflow:hidden!important;border:1px solid #2a4961!important;border-radius:15px!important;background:linear-gradient(110deg,#17314a 0%,#14283b 46%,#10202f 100%)!important;box-shadow:inset 0 1px #ffffff08!important}
+.lobby-welcome:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 76% 50%,#2b9fce30,transparent 32%),linear-gradient(90deg,transparent,#2b8eaf12);pointer-events:none}
+.lobby-welcome-copy{position:relative;z-index:2;max-width:580px}
+.overline,.wallet-kicker,.eyebrow,.game-category{color:#50dfd0!important}
+.lobby-welcome h1{color:#f4f8fc!important;font-size:clamp(34px,4vw,54px)!important;letter-spacing:-2px!important;margin:14px 0 10px!important}
+.lobby-welcome p{color:#a9bdd0!important;max-width:440px!important}
+.lobby-welcome-art{right:8%!important;opacity:.9!important}
+.lobby-token{background:radial-gradient(circle at 35% 28%,#9ff8ed,#36c7ce 40%,#12628c 75%)!important;box-shadow:0 0 75px #35cdd466!important}
+.lobby-orbit{border-color:#54d9df55!important}
+.lobby-feature-link{position:relative;z-index:2;color:#75e8dd!important}
+.lobby-categories{display:flex!important;gap:8px!important;margin:18px 0 24px!important;padding:8px!important;border:1px solid #26394d!important;border-radius:10px!important;background:#111c29!important;overflow-x:auto!important}
+.lobby-categories button,.filter{white-space:nowrap!important;background:transparent!important;border:1px solid transparent!important;border-radius:7px!important;color:#9fb0c3!important;padding:10px 14px!important}
+.lobby-categories button.selected,.lobby-categories button:hover,.filter.active{background:#1b3547!important;border-color:#315a6c!important;color:#e8fffc!important}
+.games-section{padding:20px 0 40px!important}
+.section-top h2{color:#f0f6fc!important;font-size:26px!important}
+.section-top h2 span,.view-all span{color:#48dfd0!important}
+.view-all{color:#9eb2c7!important}
+.advertising-grid{display:grid!important;grid-template-columns:1.35fr 1fr!important;gap:14px!important;margin:20px 0 35px!important}
+.game-ad{position:relative!important;min-height:185px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;overflow:hidden!important;padding:22px!important;border:1px solid #31546a!important;border-radius:13px!important;background:linear-gradient(120deg,#16405b,#1b344c 60%,#18263b)!important}
+.game-ad:before{content:"";position:absolute;right:-35px;top:-90px;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,#39d8d044,transparent 68%);pointer-events:none}
+.game-ad.secondary{background:linear-gradient(120deg,#26334e,#202a43 60%,#172337)!important;border-color:#3a4965!important}
+.game-ad>div,.game-ad .ad-cta{position:relative;z-index:2}
+.game-ad small{color:#71dfd4!important;font-size:9px!important;letter-spacing:1.3px!important}
+.game-ad h3{font-size:25px!important;letter-spacing:-.8px!important;color:#f3f8fd!important;margin:11px 0 5px!important}
+.game-ad p{font-size:11px!important;color:#aec0d0!important}
+.ad-cta{color:#6be6da!important;font-size:9px!important;font-weight:900!important;letter-spacing:1px!important}
+.ad-glow{position:absolute!important;right:30px!important;top:35px!important;width:115px!important;height:115px!important;border:1px solid #69e9e044!important;border-radius:50%!important;box-shadow:0 0 45px #2bd8c433!important}
+.originals-heading{margin-top:34px!important}
+.game-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.game-card{background:#131e2b!important;border:1px solid #293d52!important;border-radius:12px!important;box-shadow:0 8px 24px #0002!important}
+.game-card:hover{border-color:#3ca9b8!important;transform:translateY(-3px)!important}
+.game-image{height:170px!important;background:#142438!important}
+.game-info{padding:15px!important}
+.game-info h3{font-size:18px!important;color:#f1f7fc!important}
+.game-info p{color:#91a5ba!important}
+.image-tag{background:#183c4bdb!important;border-color:#3d9f9d77!important;color:#9df5e9!important}
+.purple-tag{background:#25334c!important;border-color:#4e739b!important;color:#c0d9f7!important}
+.game-category,.keno-card .game-category{color:#62d9d0!important}
+.play-circle{border-color:#347887!important;color:#55dfd2!important}
+.game-card:hover .play-circle{background:#35d7c5!important;color:#071d25!important}
+.crash-fallback{background:radial-gradient(ellipse at 65% 50%,#1c6882,#142c43 50%,#101a29)!important}
+.rocket{color:#8af5e7!important;text-shadow:0 0 30px #31d8c5aa!important}
+.trail{background:linear-gradient(90deg,transparent,#39d9ceaa,transparent)!important;box-shadow:0 0 30px #39d9ce!important}
+.keno-fallback{background:radial-gradient(ellipse at 50% 40%,#315f82,#1a3048 65%,#111d2b)!important}
+.number-art i{background:linear-gradient(145deg,#62dce0,#2367a5)!important;border-color:#a2eff188!important}
+.footer{border-color:#26384c!important}
+.auth-backdrop{background:#050c16df!important}
+.auth-card,.auth-card-modern{background:#111e2d!important;border-color:#2f5269!important}
+.auth-visual{background:radial-gradient(ellipse at 48% 42%,#1e5870 0,#173a52 38%,#112437 76%,#101b29 100%)!important;border-color:#2a5368!important}
+.visual-brand span,.visual-kicker{color:#66e9dd!important}
+.visual-emblem{background:linear-gradient(145deg,#b3fff4,#37c7d1)!important;color:#09232c!important;box-shadow:0 15px 45px #32d9d155!important}
+.visual-bottom{border-color:#397b80!important;background:#112c3baf!important}
+.visual-live{background:#4ce1d1!important;box-shadow:0 0 14px #4ce1d1!important}
+.auth-content{background:#111e2d!important}
+.auth-mark{background:linear-gradient(145deg,#7af1e3,#269fd6)!important;color:#08232a!important}
+.auth-tabs{background:#0c1724!important;border-color:#30475d!important}
+.auth-tabs button.active{background:#1e3c51!important;color:#eaffff!important}
+.google-auth{background:#172a3b!important;border-color:#35536b!important;color:#eff8ff!important}
+.forgot-link,.auth-switch button{color:#65e6da!important}
+.auth-card input{background:#0c1724!important;border-color:#30465c!important;color:#f1f8ff!important}
+.auth-card input:focus{border-color:#42dccc!important;box-shadow:0 0 0 3px #42dccc22!important}
+.auth-divider span{background:#31455a!important}
+.auth-desc,.auth-switch,.auth-hint{color:#9db0c2!important}
+.auth-disclaimer{color:#71869b!important}
+.vip-lounge{background:linear-gradient(110deg,#17394b,#172b3c)!important;border-color:#34717c!important}
+.vip-lounge h3{color:#f4fbff!important}
+.vip-lounge p{color:#a6bdcd!important}
+.vip-eyebrow{color:#69e5da!important}
+.thrill-mobile-nav,.wallet-mobile-nav{background:#0e1926f5!important;border-color:#2a4056!important}
+.thrill-mobile-nav a,.wallet-mobile-nav a{color:#91a6ba!important}
+.thrill-mobile-nav a.current,.wallet-mobile-nav a.active{color:#54e0d3!important}
+.wallet-page{background:radial-gradient(ellipse at 76% -8%,#16475a44,transparent 38%),#0b111b!important;color:#edf4fb!important}
+.wallet-sidebar{background:#0e1723!important}
+.wallet-main{color:#edf4fb!important}
+.wallet-panel,.wallet-panel-heading,.wallet-panel .wallet-panel{background:#131e2b!important;border-color:#2a4055!important}
+.wallet-balance-card{background:linear-gradient(135deg,#173a4b,#17283b)!important;border-color:#316275!important}
+.wallet-total strong,.wallet-balance-card>strong{color:#f2fbff!important}
+.wallet-quick-actions button{background:#218d93!important;border-color:#3ebcb6!important}
+.wallet-quick-actions button+button{background:#1a2b3c!important;border-color:#3a526b!important}
+.wallet-tabs button.active,.wallet-tabs button:hover{background:#1a394b!important;border-color:#35687a!important}
+.wallet-tabs button.active span{color:#60e5d8!important}
+.wallet-shortcut>span,.wallet-action-icon{background:#1b4050!important;color:#64e6d8!important}
+.wallet-action-panel{background:#131e2b!important}
+.wallet-form-control{background:#0d1825!important;border-color:#30475d!important;color:#edf7ff!important}
+.receive-address{background:#102b36!important;border-color:#2d6a70!important}
+.receive-address code{color:#76e9dc!important}
+.wallet-transaction strong{color:#65dfd2!important}
+.wallet-empty{color:#5cdec9!important}
+.wallet-footer{border-color:#283b50!important}
+.wallet-footer a{color:#55dfd1!important}
+.demo-disabled{background:#28271f!important;border-color:#6d6345!important}
+.settings-shell{background:radial-gradient(ellipse at 75% -10%,#16465a33,transparent 34%),#0b111b!important}
+.settings-side{background:#0e1723!important;border-color:#28394d!important}
+.settings-nav:hover,.settings-nav.chosen{background:#19374a!important;border-color:#2e6373!important;color:#f0fffd!important;box-shadow:inset 3px 0 #35d7c5!important}
+.settings-nav .nav-icon,.section-icon,.online-dot{color:#55dfd1!important}
+.section-icon{background:#173242!important;border-color:#2e5c6b!important}
+.settings-card,.aside-card{background:#131e2b!important;border-color:#293e53!important}
+.settings-card h3,.detail-row b,.toggle-row b{color:#edf5fb!important}
+.settings-header h1,.section-heading h2{color:#f2f8ff!important}
+.settings-header p,.card-help,.section-heading p{color:#9aadc0!important}
+.detail-row,.toggle-row,.activity-row{border-color:#2a3d52!important}
+.detail-row small,.field-label{color:#8ba0b6!important}
+.settings-card input:not([type=checkbox]),.settings-card select{background:#0c1724!important;border-color:#30465c!important;color:#edf6fc!important}
+.settings-card input:focus,.settings-card select:focus{border-color:#39d7ca!important;box-shadow:0 0 0 3px #39d7ca22!important}
+.toggle-row input,.asset-toggle input{accent-color:#35d7c5!important}
+.empty-state{border-color:#334d61!important;color:#54ded1!important}
+.empty-state b{color:#eaf5fc!important}
+.status-tag{background:#183b42!important;border-color:#34777a!important;color:#8ceee2!important}
+.vip-note,.notice{background:#123039!important;border-color:#2c7275!important;color:#a2f0e6!important}
+.aside-orb{background:radial-gradient(circle at 35% 25%,#a5fff1,#35c9d0 42%,#155d82 78%)!important;color:#09252c!important;box-shadow:0 0 38px #35d7c522!important}
+.settings-footer{border-color:#27394d!important;color:#8095aa!important}
+.account-page{background:#0b111b!important;color:#edf4fb!important}
+.account-head{background:#0b111bf2!important}
+.account-hero h1,.profile-editor h2,.section-heading h2{color:#f0f7ff!important}
+.account-hero p,.identity small,.profile-editor p,.stat-card span,.note{color:#95a9bd!important}
+.panel,.stat-card{background:#131e2b!important;border-color:#2a4055!important}
+.profile-card{background:radial-gradient(ellipse at 50% 0%,#1c3b4b,#131e2b 68%)!important}
+.profile-card .avatar{background:#1e5262!important;border-color:#3c9a9d!important;color:#8df2e5!important}
+.profile-editor input{background:#0d1825!important;border-color:#30475d!important;color:#edf6fc!important}
+.stat-card:hover{border-color:#3d8191!important}
+.balance-card{background:radial-gradient(ellipse at 50% 0%,#1a4652,#152a38 58%,#111e2b)!important;border-color:#326b77!important}
+.balance-card strong{color:#c4fff3!important}
+.balance-card .demo-label{background:#183c43!important;border-color:#3b8585!important;color:#8ceee1!important}
+.vip-panel{background:#152a36!important;border-color:#316777!important}
+.vip-panel>a{border-color:#3a7c83!important;color:#8deee2!important}
+td,th{border-color:#293e53!important}
+th{color:#8da3b8!important}
+td{color:#dce9f5!important}
+.empty,.loading{color:#5cdec9!important}
+@media(max-width:1000px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){
+ .lobby-welcome{min-height:220px!important;padding:25px 20px!important}
+ .lobby-welcome-art{right:-100px!important;opacity:.45!important}
+ .advertising-grid{grid-template-columns:1fr!important}
+ .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .game-image{height:125px!important}
+ .game-info{padding:11px!important}
+ .game-info h3{font-size:15px!important}
+ .game-info p{font-size:9px!important}
+ .game-ad{min-height:160px!important}
+ .settings-side{background:#0e1723!important}
+ .wallet-mobile-nav,.thrill-mobile-nav{background:#0e1723f5!important}
+}
+@media(max-width:430px){.game-grid{grid-template-columns:1fr 1fr!important}.game-image{height:112px!important}.game-info p{display:none!important}}
