@@ -184,7 +184,7 @@
   <div class="auth-backdrop" role="presentation" onclick={(e)=>{if(e.target===e.currentTarget&&signedIn)authOpen=false;}}>
     <section class="auth-window" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <button class="auth-dismiss" aria-label="Close" onclick={()=>{if(signedIn)authOpen=false;}}>×</button>
-      <div class="auth-visual"><div class="auth-visual-top">FUTURE® / MEMBER ACCESS</div><div class="auth-visual-mark">F<span>.</span></div><div class="auth-visual-bottom"><b>THE NEXT MOVE<br/>IS YOURS.</b><small>ONE ARCADE. MANY POSSIBILITIES.</small></div></div>
+      <div class="auth-visual"><div class="auth-visual-top">FUTURE® / MEMBER ACCESS</div><div class="auth-visual-mark">01</div><div class="auth-visual-bottom"><b>THE NEXT MOVE<br/>IS YOURS.</b><small>ONE ARCADE. MANY POSSIBILITIES.</small></div></div>
       <div class="auth-content">
         <a class="wordmark auth-wordmark" href="/">FUTURE<span>®</span></a>
         {#if authMode==='reset'}
