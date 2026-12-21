@@ -244,6 +244,14 @@
 
     <footer class="footer"><span>FUTURE</span><span>NO CASH VALUE · NO DEPOSITS OR WITHDRAWALS</span><span>BUILT FOR THE NEXT GENERATION</span></footer>
   </main>
+
+  <nav class="thrill-mobile-nav" aria-label="Main navigation">
+    <button onclick={() => mobileMenu = true}><span>☰</span><small>Menu</small></button>
+    <a class="current" href="/"><span>⌂</span><small>Casino</small></a>
+    <a href="/wallet"><span>▣</span><small>Wallet</small></a>
+    <a href="/account"><span>◇</span><small>Rewards</small></a>
+    <a href="/settings"><span>◉</span><small>Account</small></a>
+  </nav>
 </div>
 
 {#if authOpen}
