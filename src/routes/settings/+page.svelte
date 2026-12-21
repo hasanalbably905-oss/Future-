@@ -1,9 +1,9 @@
 <script>
   import { onMount } from 'svelte';
   let active = 'account', email = '—', joined = '—', isVip = false;
-  let language = 'English', sounds = true, showActivity = false, theme = 'Dark', currency = 'USD', hideRestricted = true, displayCryptoCash = true;
+  let language = 'English', sounds = true, showActivity = false, theme = 'Dark', currency = 'USD', hideRestricted = true;
   let currentPassword = '', newPassword = '', confirmPassword = '';
-  let transactionHistory = [], notice = '', busy = false;
+  let notice = '', busy = false;
   const sections = [
     {id:'account',icon:'◉',name:'Account Details',desc:'Profile details and membership'},
     {id:'statistics',icon:'▥',name:'Statistics',desc:'Your account overview'},
@@ -11,7 +11,6 @@
     {id:'privacy',icon:'◇',name:'Privacy',desc:'Manage your activity visibility'},
     {id:'security',icon:'⌑',name:'Security',desc:'Password and account protection'},
     {id:'verification',icon:'✓',name:'Verification',desc:'Account verification status'},
-    {id:'transactions',icon:'↕',name:'Transactions',desc:'Your wallet activity'}
   ];
   onMount(async () => {
     try {
@@ -21,8 +20,6 @@
       email = data.email || '—';
       joined = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : '—';
       isVip = !!data.isVip;
-      const summary = await fetch('/api/account/summary',{cache:'no-store'});
-      if (summary.ok) transactionHistory = (await summary.json()).transactions || [];
     } catch {}
     try {
       const saved = JSON.parse(localStorage.getItem('future-preferences') || '{}');
@@ -32,11 +29,10 @@
       theme = saved.theme || 'Dark';
       currency = saved.currency || 'USD';
       hideRestricted = saved.hideRestricted !== false;
-      displayCryptoCash = saved.displayCryptoCash !== false;
-    } catch {}
+          } catch {}
   });
   function savePreferences() {
-    localStorage.setItem('future-preferences',JSON.stringify({language,sounds,showActivity,theme,currency,hideRestricted,displayCryptoCash}));
+    localStorage.setItem('future-preferences',JSON.stringify({language,sounds,showActivity,theme,currency,hideRestricted}));
     notice='Your preferences were saved on this device.';
   }
   async function changePassword(event) {
@@ -94,7 +90,6 @@
             <label class="field-label" for="currency">DISPLAY CURRENCY</label><select id="currency" bind:value={currency}><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="IQD">IQD — Iraqi Dinar</option></select>
             <label class="field-label" for="language">LANGUAGE</label><select id="language" bind:value={language}><option>English</option><option>العربية</option></select>
             <div class="toggle-row"><div><b>Hide restricted content</b><small>Hide games unavailable in your region.</small></div><input type="checkbox" bind:checked={hideRestricted}/></div>
-            <div class="toggle-row"><div><b>Display crypto in cash</b><small>Show supported balances as an estimated cash value.</small></div><input type="checkbox" bind:checked={displayCryptoCash}/></div>
             <div class="toggle-row"><div><b>Game sounds</b><small>Allow sound effects during games.</small></div><input type="checkbox" bind:checked={sounds}/></div>
             <button class="save-btn" onclick={savePreferences}>Save preferences <span>→</span></button>
           </div>
