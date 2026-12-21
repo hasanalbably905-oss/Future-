@@ -66,39 +66,26 @@
         <div class="side-brand">FUTURE<small>CONTROL CENTER</small></div>
         <button class:active={section==='overview'} onclick={() => section='overview'}>◈ Overview</button>
         <button class:active={section==='users'} onclick={() => section='users'}>♙ Players</button>
-        <button class:active={section==='wallet'} onclick={() => section='wallet'}>＄ Wallet control</button>
-        <button class:active={section==='transactions'} onclick={() => section='transactions'}>▤ Transactions</button>
         <button class="logout" onclick={logout}>Sign out ↗</button>
       </aside>
       <section class="content">
-        <div class="page-head"><div><div class="eyebrow">FUTURE / ADMINISTRATION</div><h1>{section==='overview'?'Overview':section==='users'?'Players':section==='wallet'?'Wallet control':'Transactions'}<span>.</span></h1></div><button class="refresh" onclick={loadAll}>Refresh ↻</button></div>
+        <div class="page-head"><div><div class="eyebrow">FUTURE / ADMINISTRATION</div><h1>{section==='overview'?'Overview':'Players'}<span>.</span></h1></div><button class="refresh" onclick={loadAll}>Refresh ↻</button></div>
         {#if error}<div class="error">{error}</div>{/if}{#if notice}<div class="notice">{notice}</div>{/if}
         {#if section==='overview'}
           {#if overview}
             <div class="stats">
               <article><small>TOTAL PLAYERS</small><strong>{overview.users}</strong><span>Registered accounts</span></article>
-              <article><small>PLAYERS' BALANCES</small><strong>{money(overview.totalBalance)}</strong><span>Combined demo balance</span></article>
-              <article><small>ADMIN ADJUSTMENTS</small><strong>{overview.adjustments}</strong><span>Recorded wallet changes</span></article>
             </div>
             <div class="panel"><h2>Storage mode</h2><p>{overview.storage==='temporary-json'?'Temporary JSON database — data may be lost when the hosting service restarts or redeploys.':'PostgreSQL database — persistent storage.'}</p></div>
           {/if}
-          <div class="panel"><h2>Recent wallet activity</h2>{#if transactions.length}<div class="table-wrap"><table><thead><tr><th>Player</th><th>Action</th><th>Amount</th><th>Date</th></tr></thead><tbody>{#each transactions.slice(0,8) as tx}<tr><td>{tx.email}</td><td>{tx.action}</td><td>{money(tx.amount)}</td><td>{date(tx.createdAt)}</td></tr>{/each}</tbody></table></div>{:else}<p class="empty">No admin adjustments yet.</p>{/if}</div>
+          <div class="panel"><h2>Control center</h2><p>Manage player accounts and review the Future service status.</p></div>
         {:else if section==='users'}
           <div class="panel"><div class="toolbar"><h2>Player accounts</h2><div class="search"><input bind:value={search} placeholder="Search by email" onkeydown={(e)=>e.key==='Enter'&&findUsers()} /><button onclick={findUsers}>Search</button></div></div>
-            <div class="table-wrap"><table><thead><tr><th>Email</th><th>Provider</th><th>Created</th><th>Balance</th><th>Action</th></tr></thead><tbody>{#each users as user}<tr><td>{user.email}</td><td>{user.provider}</td><td>{date(user.createdAt)}</td><td>{money(user.balance)}</td><td><button class="small" onclick={()=>{selectedEmail=user.email;section='wallet';}}>Manage</button></td></tr>{/each}</tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Email</th><th>Provider</th><th>Created</th></tr></thead><tbody>{#each users as user}<tr><td>{user.email}</td><td>{user.provider}</td><td>{date(user.createdAt)}</td></tr>{/each}</tbody></table></div>
             {#if !users.length}<p class="empty">No matching accounts.</p>{/if}
           </div>
-        {:else if section==='wallet'}
-          <div class="panel wallet-panel"><h2>Adjust player balance</h2><p>Changes apply directly to the player's Future wallet.</p>
-            <form onsubmit={adjustWallet}>
-              <label>PLAYER EMAIL</label><input bind:value={selectedEmail} type="email" placeholder="player@example.com" required />
-              <label>OPERATION</label><select bind:value={action}><option value="add">Add funds</option><option value="subtract">Remove funds</option><option value="set">Set exact balance</option></select>
-              <label>AMOUNT (USD)</label><input bind:value={amount} type="number" min="0" max="1000000000" step="0.01" placeholder="0.00" required />
-              <button class="primary">Apply balance change</button>
-            </form>
-          </div>
         {:else}
-          <div class="panel"><h2>Wallet adjustment history</h2><div class="table-wrap"><table><thead><tr><th>Player</th><th>Admin</th><th>Operation</th><th>Amount</th><th>Old</th><th>New</th><th>Date</th></tr></thead><tbody>{#each transactions as tx}<tr><td>{tx.email}</td><td>{tx.adminUsername}</td><td>{tx.action}</td><td>{money(tx.amount)}</td><td>{money(tx.oldBalance)}</td><td>{money(tx.newBalance)}</td><td>{date(tx.createdAt)}</td></tr>{/each}</tbody></table></div>{#if !transactions.length}<p class="empty">No transactions recorded.</p>{/if}</div>
+          <div class="panel"><h2>Choose a section</h2><p>Select a section from the navigation.</p></div>
         {/if}
       </section>
     </div>
