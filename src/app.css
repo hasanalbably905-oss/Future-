@@ -22,3 +22,323 @@
 @media(max-width:1100px){.future-sidebar{width:205px}.future-main{margin-left:205px}.future-header{padding:0 22px;gap:15px}.page-content{padding:22px}.hero-visual{right:1%;opacity:.8}.arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.future-sidebar{transform:translateX(-100%);transition:transform .22s ease;width:250px;box-shadow:15px 0 45px #0008}.future-sidebar.mobile-open{transform:translateX(0)}.future-main{margin-left:0;padding-bottom:70px}.future-header{height:61px;padding:0 13px;gap:11px}.mobile-menu-btn{display:block;border:0;background:none;color:#dfe0e4;font-size:18px}.header-breadcrumb{display:none}.header-search{height:34px}.header-search kbd{display:none}.header-actions{gap:5px}.header-balance{padding:4px 6px;gap:6px}.header-balance small{font-size:6px}.header-balance b{font-size:9px}.header-balance .balance-icon{width:22px;height:22px}.header-avatar{width:27px;height:27px}.header-login,.header-logout{font-size:9px;padding:7px}.header-signup{padding:8px;font-size:8px}.page-content{padding:14px 13px 28px}.hero-panel{min-height:300px;padding:26px 21px;align-items:flex-start}.hero-copy{max-width:75%}.hero-copy h1{font-size:44px;letter-spacing:-2px}.hero-copy p{font-size:10px;max-width:270px}.hero-visual{right:-115px;opacity:.48;transform:translateY(-50%) scale(.82)}.hero-bottom{left:20px;right:20px;font-size:6px}.hero-note{display:none}.quick-strip{gap:6px;margin:10px 0 28px}.quick-strip>a{min-height:60px;padding:8px;gap:7px}.quick-icon{width:27px;height:27px;font-size:14px}.quick-strip b{font-size:8px}.quick-strip small{font-size:7px}.quick-strip>a>i{display:none}.section-heading h2{font-size:21px}.featured-grid{gap:8px}.feature-art{height:120px}.feature-info{padding:10px}.feature-info h3{font-size:14px}.feature-info p{font-size:8px}.feature-play{width:25px;height:25px}.arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.arcade-art{height:120px}.arcade-symbol{font-size:52px}.arcade-card-info{padding:9px}.arcade-card-info h3{font-size:12px}.arcade-card-info p{font-size:7px}.arcade-card-info>span{font-size:6px;padding:5px}.originals-banner{gap:12px;padding:15px;margin-top:25px;flex-wrap:wrap}.originals-symbol{width:45px;height:45px;flex-basis:45px;font-size:25px}.originals-banner h2{font-size:17px}.originals-banner p{font-size:8px}.originals-banner>a{margin:0 0 0 57px}.future-footer{gap:8px;flex-wrap:wrap;font-size:6px}.footer-logo{display:none}.future-footer>span:last-child{margin-left:auto}.mobile-bottom-nav{position:fixed;z-index:35;inset:auto 0 0;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #30323c;background:#15161cf5;backdrop-filter:blur(15px)}.mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:55px;color:#858995}.mobile-bottom-nav a span{font-size:17px}.mobile-bottom-nav a small{font-size:7px;font-weight:800}.mobile-bottom-nav a.current{color:var(--accent)}.auth-modal{grid-template-columns:1fr;width:min(440px,100%);min-height:0;max-height:94vh;overflow:auto}.auth-art{display:none}.auth-form-area{padding:29px 24px 22px}.auth-logo{margin-bottom:22px}.auth-form-area h2{font-size:24px}.auth-footnote{margin-top:18px}.game{padding:0 13px 28px!important}.game header{height:60px!important}.game .heading{margin:22px 0 15px!important}.game .heading h1{font-size:31px!important}.game .layout{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.game .controls{padding:15px!important}.game .board,.game .stage{min-height:330px!important}.account-head,.settings-header,.wallet-header{padding:0 14px!important}.account-page,.settings-shell,.wallet-page{padding-left:12px!important;padding-right:12px!important}.admin-shell .layout{grid-template-columns:1fr!important}.admin-shell .stats{grid-template-columns:1fr!important}}
 @media(max-width:420px){.header-search{max-width:135px}.header-signup{display:none}.hero-panel{min-height:280px}.hero-copy{max-width:90%}.hero-visual{right:-155px;opacity:.35}.quick-strip>a{flex-direction:column;align-items:flex-start}.quick-strip>a>i{display:none}.featured-grid{grid-template-columns:1fr}.feature-art{height:130px}.game-filters{overflow:auto}.game-filters button{white-space:nowrap}.arcade-art{height:106px}.arcade-card-info p{display:none}}
+
+
+/* FUTURE V3 — UI UX Pro Max gaming system
+   Product match: Gaming / Feature-rich showcase
+   Visual direction: restrained retro-futurist dark arcade, orbital light motif
+   Palette sourced from the Gaming + Dark Mode (OLED) profiles.
+*/
+:root{
+  color-scheme:dark;
+  --bg:#090912;
+  --surface:#11111d;
+  --surface2:#181827;
+  --surface3:#202036;
+  --line:#302b49;
+  --muted:#a1a1b5;
+  --muted2:#77778f;
+  --accent:#8b5cf6;
+  --accent2:#a78bfa;
+  --accent-hot:#f43f5e;
+  --accent-cyan:#22d3ee;
+  --success:#4ade80;
+  --danger:#fb7185;
+  --text:#f7f5ff;
+  --shadow-soft:0 18px 55px rgba(0,0,0,.32);
+  --shadow-accent:0 12px 38px rgba(139,92,246,.18);
+  --radius-card:15px;
+  --radius-control:10px;
+  --motion-fast:140ms;
+  --motion-base:220ms;
+}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:'DM Sans',Arial,sans-serif;background:
+ radial-gradient(ellipse at 82% -12%,rgba(124,58,237,.13),transparent 35%),
+ radial-gradient(ellipse at 2% 45%,rgba(244,63,94,.045),transparent 28%),var(--bg)}
+button,a,input,select,textarea{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent-cyan)!important;outline-offset:3px}
+::selection{background:#8b5cf655;color:#fff}
+
+/* Shared surfaces, navigation and typography */
+.future-app,.future-main,.wallet-page,.settings-shell,.account-page,.admin-shell,.game-page{background:transparent!important}
+.future-sidebar,.wallet-sidebar,.settings-side,.admin-shell .sidebar{
+ background:linear-gradient(180deg,#11111c 0%,#0d0d17 100%)!important;
+ border-color:#28243d!important;box-shadow:12px 0 38px #0002
+}
+.future-logo,.wallet-brand,.brand,.logo{letter-spacing:.045em}
+.logo-mark,.wallet-brand>span,.brand .mark{
+ background:linear-gradient(145deg,#a78bfa,#7c3aed)!important;color:#fff!important;
+ box-shadow:0 7px 22px #8b5cf633!important;border:1px solid #c4b5fd55
+}
+.side-caption,.wallet-nav-label,.section-caption,.settings-side .section-caption{
+ color:#77738f!important;letter-spacing:.16em!important
+}
+.nav-item,.wallet-nav,.settings-nav{
+ color:#aaa8bd!important;border-radius:10px!important;transition:background var(--motion-base),color var(--motion-base),border-color var(--motion-base)
+}
+.nav-item:hover,.wallet-nav:hover,.settings-nav:hover{background:#211d33!important;color:#fff!important}
+.nav-item.active,.wallet-nav.selected,.settings-nav.active{
+ color:#eee8ff!important;background:linear-gradient(100deg,#38245d,#211b34)!important;
+ border:1px solid #6949a0!important;box-shadow:inset 3px 0 0 var(--accent)
+}
+.nav-item.active .nav-icon,.wallet-nav.selected,.settings-nav.active .nav-icon{color:#c4b5fd!important}
+.sidebar-promo,.settings-aside .aside-card,.aside-card{
+ background:radial-gradient(circle at 90% 0%,#8b5cf629,transparent 46%),linear-gradient(145deg,#1c1930,#131321)!important;
+ border:1px solid #3a3155!important;border-radius:14px!important
+}
+.sidebar-promo p,.settings-aside p{color:#aaa7bf!important}
+.sidebar-promo a,.admin-link{color:#c4b5fd!important}
+.sidebar-foot,.wallet-sidebar-bottom{border-color:#28243d!important;color:#9b98b1!important}
+.live-dot,.online-dot,.online-indicator{background:#a78bfa!important;box-shadow:0 0 12px #8b5cf688!important}
+
+/* App header + persistent balance */
+.future-header,.wallet-header,.settings-header,.game-top,.admin-shell .top,.account-head{
+ background:rgba(14,13,24,.91)!important;border-color:#29243e!important;
+ backdrop-filter:blur(18px)!important
+}
+.header-breadcrumb,.wallet-breadcrumb,.game-title{color:#aaa7bf!important}
+.header-search,.header-search input,.wallet-profile,.profile-pill{
+ background:#171626!important;border-color:#35304c!important;color:#e9e5f5!important
+}
+.header-search:focus-within{border-color:#8b5cf6!important;box-shadow:0 0 0 3px #8b5cf622}
+.header-login,.header-logout{color:#ded9ee!important}
+.header-signup,.hero-primary,.auth-submit-button,.primary,.play-btn,.cash-btn,.settings-card .save-btn,.admin-shell .primary{
+ background:linear-gradient(110deg,#9b72ff,#7137d7)!important;color:#fff!important;
+ border:1px solid #b69aff66!important;box-shadow:0 8px 24px #7137d733!important;
+ transition:transform var(--motion-fast),filter var(--motion-fast),box-shadow var(--motion-fast)
+}
+.header-signup:hover,.hero-primary:hover,.auth-submit-button:hover,.primary:hover,.play-btn:hover,.cash-btn:hover,.settings-card .save-btn:hover,.admin-shell .primary:hover{
+ filter:brightness(1.1);box-shadow:0 10px 30px #8b5cf644!important;transform:translateY(-1px)
+}
+.future-global-balance{
+ top:14px!important;right:18px!important;min-height:46px!important;padding:6px 9px 6px 7px!important;
+ border:1px solid #62439a!important;border-radius:11px!important;
+ background:linear-gradient(145deg,#211a35f7,#141321f7)!important;
+ box-shadow:0 9px 28px #0007,0 0 0 1px #a78bfa12!important
+}
+.future-global-balance:hover{border-color:#c4b5fd!important;box-shadow:0 10px 32px #8b5cf633!important}
+.global-wallet-icon{background:linear-gradient(145deg,#c4b5fd,#7c3aed)!important;color:#fff!important}
+.global-balance-copy small{color:#b6a7d6!important}
+.global-balance-add{background:#38245b!important;color:#e9ddff!important}
+
+/* Lobby: signature orbital hero, deep atmospheric depth */
+.page-content{max-width:1540px!important;padding:28px 36px 54px!important}
+.hero-panel{
+ min-height:350px!important;padding:42px 48px!important;border:1px solid #40315f!important;
+ border-radius:18px!important;isolation:isolate;
+ background:
+  radial-gradient(ellipse at 78% 50%,#8b5cf633 0%,transparent 34%),
+  radial-gradient(ellipse at 92% 12%,#f43f5e18 0%,transparent 27%),
+  linear-gradient(112deg,#1b172b 0%,#151522 54%,#10101b 100%)!important;
+ box-shadow:var(--shadow-soft),inset 0 1px #ffffff0a!important
+}
+.hero-panel:before{
+ opacity:.55!important;pointer-events:none;
+ background-image:linear-gradient(#a78bfa0b 1px,transparent 1px),linear-gradient(90deg,#a78bfa0b 1px,transparent 1px)!important;
+ background-size:42px 42px!important;mask-image:linear-gradient(90deg,transparent 15%,#000 100%)!important
+}
+.hero-panel:after{content:"";position:absolute;z-index:0;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,#a78bfa88,#f43f5e66,transparent)}
+.hero-copy{max-width:560px!important}
+.hero-eyebrow{color:#c4b5fd!important;letter-spacing:.2em!important}
+.hero-copy h1{font-size:clamp(46px,5.5vw,72px)!important;letter-spacing:-.055em!important;line-height:.96!important}
+.hero-copy h1 em,.section-heading h2 em,.originals-banner h2 em{color:#c4b5fd!important}
+.hero-copy p{color:#b8b3ca!important;font-size:13px!important;max-width:390px!important}
+.hero-primary{border-radius:9px!important;padding:13px 17px!important}
+.hero-note{color:#9994ad!important}
+.hero-visual{right:5%!important;width:390px!important}
+.hero-ring{border-color:#a78bfa44!important;box-shadow:0 0 24px #8b5cf622!important}
+.ring-two{border-color:#f472b644!important}
+.ring-three{border-color:#c4b5fd66!important}
+.hero-core{
+ background:radial-gradient(circle at 32% 25%,#e9ddff,#a78bfa 38%,#6933b7 72%,#26183e 100%)!important;
+ box-shadow:0 0 70px #8b5cf666,inset -18px -18px 32px #1d123c88!important
+}
+.hero-core span{color:#211533!important;text-shadow:0 2px 0 #ffffff66!important}
+.hero-chip{border-color:#a78bfa88!important;background:#201a32!important;color:#e9ddff!important}
+.hero-float{background:#11101de8!important;border-color:#50416e!important;box-shadow:0 12px 28px #0007!important}
+.hero-float small{color:#b9a7df!important}
+.hero-bottom{color:#9691aa!important}
+.quick-strip{gap:12px!important;margin:18px 0 42px!important}
+.quick-strip>a{
+ min-height:76px!important;padding:15px!important;border:1px solid #302a47!important;
+ border-radius:13px!important;background:linear-gradient(145deg,#191727,#12121e)!important;
+ box-shadow:0 8px 24px #0002!important
+}
+.quick-strip>a:hover{border-color:#7858ae!important;background:linear-gradient(145deg,#241d39,#171523)!important;transform:translateY(-2px)}
+.quick-icon{background:#302248!important;color:#d6c5ff!important;border:1px solid #60428e!important}
+.quick-strip small{color:#9994ad!important}
+.quick-strip>a>i{color:#c4b5fd!important}
+.section-heading>div>small,.feature-info small,.game-count{color:#aaa0c4!important;letter-spacing:.16em!important}
+.section-heading h2{font-size:28px!important;letter-spacing:-.04em!important}
+.section-heading>a{color:#c4b5fd!important}
+.feature-card,.arcade-card{
+ border:1px solid #302a47!important;border-radius:14px!important;
+ background:linear-gradient(155deg,#1c1a2b,#11111c)!important;
+ box-shadow:0 10px 28px #0003!important;transition:transform var(--motion-base),border-color var(--motion-base),box-shadow var(--motion-base)!important
+}
+.feature-card:hover,.arcade-card:hover{transform:translateY(-4px)!important;border-color:#7958b3!important;box-shadow:0 18px 38px #0005,0 0 28px #8b5cf61a!important}
+.feature-art{height:190px!important}
+.crash-art{background:radial-gradient(ellipse at 72% 40%,#9c5bda,#43265f 42%,#171321 78%)!important}
+.crash-sun{background:radial-gradient(circle at 35% 28%,#ffe4f0,#e879b0 34%,#7c3aed 74%)!important;box-shadow:0 0 64px #e879b066!important}
+.crash-trajectory{background:linear-gradient(90deg,transparent,#f9a8d4)!important;box-shadow:0 0 18px #f472b6!important}
+.crash-plane{color:#fff!important;text-shadow:0 0 18px #f9a8d4!important}
+.mines-art{background:radial-gradient(ellipse at 50% 45%,#46306e,#211a36 58%,#13111e)!important}
+.mine-grid-art span{background:#27203b!important;border-color:#59417e!important;color:#e9ddff!important}
+.mine-grid-art span.mine-lit{background:linear-gradient(145deg,#c4b5fd,#8b5cf6)!important;color:#201532!important;border-color:#e9ddff!important;box-shadow:0 0 18px #8b5cf666!important}
+.feature-info{background:#141320!important}
+.feature-info p,.arcade-card-info p{color:#aaa6ba!important}
+.feature-play{border-color:#7657ad!important;color:#d7c7ff!important}
+.game-filters button{background:#171625!important;border-color:#37304e!important;color:#aaa6bc!important;border-radius:8px!important}
+.game-filters button.active,.game-filters button:hover{background:#34224f!important;border-color:#8b5cf6!important;color:#f2eaff!important}
+.arcade-art{background:radial-gradient(circle at 70% 25%,#8b5cf64a,transparent 45%),linear-gradient(145deg,#242039,#12121f)!important}
+.arcade-tag{background:#392754!important;color:#e4d5ff!important;border:1px solid #7152a2!important}
+.arcade-symbol{color:#d8c7ff!important;text-shadow:0 0 24px #a78bfa66!important}
+.arcade-art-name{color:#c5badc!important}
+.arcade-open,.arcade-card-info>span{color:#d1bfff!important}
+.originals-banner{
+ border:1px solid #44345f!important;border-radius:18px!important;
+ background:radial-gradient(ellipse at 12% 50%,#8b5cf633,transparent 38%),linear-gradient(110deg,#201a31,#12121f)!important;
+ box-shadow:var(--shadow-soft)!important
+}
+.originals-symbol{color:#c4b5fd!important;text-shadow:0 0 30px #8b5cf688!important}
+.originals-banner small{color:#c4b5fd!important}
+.originals-banner p{color:#aaa6bb!important}
+.originals-banner>a{color:#e5d9ff!important;border-color:#7254a2!important}
+.future-footer{border-color:#2b2640!important;color:#918ba5!important}
+
+/* Authentication */
+.auth-overlay{background:#05040bdc!important;backdrop-filter:blur(12px)!important}
+.auth-modal{background:#12111f!important;border:1px solid #554070!important;border-radius:18px!important;box-shadow:0 30px 100px #000b!important;overflow:hidden}
+.auth-art{background:radial-gradient(circle at 75% 18%,#f43f5e3b,transparent 32%),radial-gradient(circle at 18% 85%,#8b5cf655,transparent 44%),linear-gradient(145deg,#251a3c,#11111e)!important}
+.auth-art-logo{background:linear-gradient(145deg,#c4b5fd,#7c3aed)!important;color:#211333!important;box-shadow:0 0 50px #8b5cf655!important}
+.auth-art small,.auth-kicker{color:#c4b5fd!important;letter-spacing:.18em!important}
+.auth-art h2 em{color:#d8c7ff!important}
+.auth-art p,.auth-intro,.auth-muted{color:#aaa5bd!important}
+.auth-form-area{background:#12111f!important}
+.auth-form-area h2{color:#f7f5ff!important}
+.auth-form-area label{color:#b9b0cd!important}
+.auth-form-area input{background:#1b192b!important;border:1px solid #403452!important;color:#fff!important;border-radius:9px!important}
+.auth-form-area input:focus{border-color:#a78bfa!important;box-shadow:0 0 0 3px #8b5cf622!important}
+.google-button,.auth-switch-tabs button,.back-login{background:#1c1a2b!important;border-color:#3b3150!important;color:#eee9fa!important}
+.auth-close{color:#d5c9e8!important}
+.auth-message{color:#fda4af!important}
+.auth-footnote{color:#88819c!important}
+
+/* Wallet, profile, settings and admin — one coherent product language */
+.wallet-panel,.profile-card,.stat-card,.balance-card,.vip-panel,.settings-card,.panel,.admin-shell .panel,.admin-shell .stats>div,.wallet-total{
+ background:linear-gradient(150deg,#1a1829,#12121e)!important;border:1px solid #342d4b!important;
+ border-radius:14px!important;box-shadow:0 12px 30px #0002!important
+}
+.wallet-title-row h1,.settings-header h1,.account-hero h1,.admin-shell h1{color:#f7f5ff!important}
+.wallet-title-row p,.wallet-muted,.card-help,.detail-row span,.profile-card p{color:#aaa5bc!important}
+.wallet-total strong,.wallet-balance-card>strong,.balance-card strong,.stat-card strong{color:#f2eaff!important}
+.wallet-tabs{border-color:#352d4a!important}
+.wallet-tabs button{color:#aaa5bc!important;border-color:transparent!important}
+.wallet-tabs button.active{color:#e9ddff!important;border-color:#9b72ff!important;background:#2c2041!important}
+.wallet-card-top,.wallet-panel-heading small,.wallet-kicker,.eyebrow{color:#bca9e2!important}
+.wallet-coin-icon,.usd-icon,.coin-symbol{box-shadow:0 5px 15px #0004!important}
+.wallet-quick-actions button,.wallet-shortcut,.asset-action,.manage-link,.wallet-back-button{
+ background:#27203b!important;border:1px solid #51406e!important;color:#e7dcff!important;border-radius:9px!important
+}
+.wallet-quick-actions button:hover,.wallet-shortcut:hover,.asset-action:hover,.manage-link:hover{background:#392852!important;border-color:#9270c8!important}
+.asset-row,.wallet-transaction,.detail-row,.activity-row,.settings-footer{border-color:#302a43!important}
+.asset-name small,.asset-amount small,.wallet-transaction small,.wallet-empty small{color:#9994ac!important}
+.wallet-notice,.notice,.settings-card .notice{background:#2c2040!important;border:1px solid #654a8b!important;color:#e8dcff!important;border-radius:10px!important}
+.wallet-empty,.empty-state,.empty{color:#a49db7!important}
+.wallet-sidebar .wallet-nav.selected{box-shadow:inset 3px 0 #a78bfa!important}
+.account-hero,.profile-card,.vip-panel,.settings-aside .aside-card{border-color:#3a3152!important}
+.avatar,.header-avatar,.profile-pill .avatar{background:linear-gradient(145deg,#8b5cf6,#4c1d95)!important;border-color:#bda5f4!important;color:#fff!important}
+.vip-tag,.standard-tag,.status-tag{background:#352448!important;color:#e9d5ff!important;border:1px solid #7952a2!important}
+.stat-grid{gap:12px!important}
+.stat-card{padding:18px!important}
+.field-label,.wallet-form-label,.settings-card label{color:#b9b1cc!important}
+.settings-nav.active{border-color:#7854a8!important}
+.toggle-row input:checked+span,.asset-toggle input:checked+span{background:#8b5cf6!important}
+.save-btn,.settings-card button.primary{background:linear-gradient(110deg,#9b72ff,#7137d7)!important;color:white!important}
+.admin-shell .sidebar{border-right:1px solid #302744!important}
+.admin-shell .top{border-bottom:1px solid #302744!important}
+.admin-shell .toolbar input,.admin-shell input,.admin-shell select{background:#1a1829!important;border-color:#413653!important;color:#f6f1ff!important}
+.admin-shell table th{color:#bca9df!important;border-color:#302744!important}
+.admin-shell table td{border-color:#2c263e!important;color:#ddd7eb!important}
+
+/* Game screens: tactile control panels with a focused play area */
+.game-page{color:#f6f3ff!important}
+.game-top{border-bottom:1px solid #2f2845!important}
+.game-title{color:#eee8fb!important}
+.game-top .logo{color:#fff!important}
+.game-layout,.crash-layout,.keno-layout,.layout{gap:16px!important}
+.game-board,.crash-board,.keno-board-wrap,.board,.stage,.flight-stage{
+ background:radial-gradient(ellipse at 50% 0%,#8b5cf61c,transparent 48%),linear-gradient(150deg,#191729,#10101b)!important;
+ border:1px solid #3b3154!important;border-radius:16px!important;box-shadow:0 16px 40px #0004!important
+}
+.game-controls,.controls,.panel,.game-controls .panel{
+ background:linear-gradient(150deg,#1b192a,#12121e)!important;border:1px solid #352d4b!important;border-radius:14px!important;box-shadow:0 12px 30px #0003!important
+}
+.game-controls input,.controls input,.money-input,.amount input,.game-controls select{
+ background:#11101d!important;border:1px solid #45375e!important;color:#fff!important;border-radius:9px!important
+}
+.game-controls input:focus,.controls input:focus,.money-input:focus{border-color:#a78bfa!important;box-shadow:0 0 0 3px #8b5cf622!important}
+.panel-heading,.board-heading,.heading,.cap,.eyebrow{color:#c4b5fd!important}
+.demo-badge,.tag,.demo-label{background:#352448!important;border:1px solid #77529d!important;color:#e9d5ff!important}
+.metric,.control-stat,.control-stat b{color:#eee8fb!important}
+.number-tile,.tile,.peg,.bin,.payout-card,.payout-step{
+ background:#262039!important;border:1px solid #51406c!important;color:#eee8ff!important
+}
+.number-tile:hover,.tile:hover{border-color:#a78bfa!important}
+.number-tile.tile-selected,.tile.safe-gem,.payout-card.active,.payout-step.active{
+ background:linear-gradient(145deg,#a78bfa,#6d3dc4)!important;color:#171022!important;border-color:#d8c7ff!important
+}
+.drawn-balls,.result-panel,.game-status,.payout-strip,.cashout-preview,.flight-status{
+ background:#211a32!important;border:1px solid #594273!important;color:#e9ddff!important;border-radius:11px!important
+}
+.play-btn,.primary{min-height:44px!important;border-radius:10px!important}
+.cash-btn{background:linear-gradient(110deg,#fb7185,#e11d48)!important;color:#fff!important;border:1px solid #fda4af66!important}
+.game-disclaimer{color:#aaa4b9!important}
+.game-status.success{border-color:#28764d!important;color:#86efac!important}
+.game-status.error{border-color:#8d3c51!important;color:#fda4af!important}
+
+/* Responsive and motion safety */
+@media(max-width:1100px){
+ .future-sidebar{width:210px!important}.future-main{margin-left:210px!important}
+ .page-content{padding:22px 24px 42px!important}.hero-visual{right:0!important;opacity:.8}
+}
+@media(max-width:760px){
+ .future-sidebar{background:#11111c!important}
+ .future-main{margin-left:0!important}
+ .future-header{padding:0 14px!important;gap:10px!important}
+ .header-breadcrumb{display:none!important}
+ .page-content{padding:16px 14px 92px!important}
+ .hero-panel{min-height:430px!important;padding:27px 22px!important;align-items:flex-start!important}
+ .hero-copy{max-width:100%!important}
+ .hero-copy h1{font-size:49px!important}
+ .hero-visual{right:-45px!important;top:auto!important;bottom:-65px!important;transform:scale(.76)!important;transform-origin:bottom right!important;opacity:.72!important}
+ .hero-bottom{left:22px!important;right:22px!important}
+ .quick-strip{grid-template-columns:1fr!important;gap:8px!important;margin-bottom:32px!important}
+ .quick-strip>a{min-height:62px!important}
+ .featured-grid{grid-template-columns:1fr!important}
+ .arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .feature-art{height:160px!important}
+ .arcade-card-info{padding:11px!important}
+ .arcade-card-info h3{font-size:13px!important}
+ .arcade-card-info p{font-size:9px!important}
+ .originals-banner{padding:24px!important;gap:15px!important}
+ .originals-banner>a{width:100%!important}
+ .future-global-balance{top:7px!important;right:8px!important;min-height:40px!important}
+ .future-header .header-actions,.game-top .game-top-right,.wallet-header .wallet-header-actions,.account-head nav{padding-right:152px!important}
+ .wallet-title-row{gap:16px!important;flex-wrap:wrap!important}
+ .wallet-tabs{overflow-x:auto!important;white-space:nowrap!important}
+ .wallet-tabs button{min-height:44px!important}
+ .wallet-overview-grid{grid-template-columns:1fr!important}
+ .game-layout,.crash-layout,.keno-layout,.layout{grid-template-columns:1fr!important}
+ .game-board,.crash-board,.keno-board-wrap,.board,.stage{min-height:280px!important}
+}
+@media(max-width:390px){
+ .arcade-grid{grid-template-columns:1fr!important}
+ .hero-copy h1{font-size:43px!important}
+ .hero-panel{min-height:410px!important}
+ .global-balance-copy b{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
