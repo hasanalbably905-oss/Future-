@@ -28,14 +28,14 @@
   }
 </script>
 
-<svelte:head><title>My Account — Future</title><meta name="description" content="Your Future account, wallet and activity."/></svelte:head>
+<svelte:head><title>My Account — Future</title><meta name="description" content="Your Future profile and membership."/></svelte:head>
 <main class="account-page">
   <header class="account-head">
     <a class="brand" href="/">FUTURE</a>
-    <nav><a href="/">Lobby</a><a href="/wallet">Wallet</a><a href="/settings">Settings</a>{#if data?.isAdmin}<a href="/admin">Control center ↗</a>{/if}</nav>
+    <nav><a href="/">Discover</a><a href="/settings">Settings</a>{#if data?.isAdmin}<a href="/admin">Control center ↗</a>{/if}</nav>
   </header>
   <section class="account-hero">
-    <div><div class="eyebrow">FUTURE / ACCOUNT CENTER</div><h1>My account<span>.</span></h1><p>Your profile, wallet and account activity in one place.</p></div>
+    <div><div class="eyebrow">FUTURE / ACCOUNT CENTER</div><h1>My account<span>.</span></h1><p>Your profile and membership details in one place.</p></div>
     {#if data?.isVip}<div class="vip-seal"><span></span><div><b>VIP MEMBER</b><small>EXCLUSIVE ACCESS ENABLED</small></div></div>{:else}<div class="member-seal">FUTURE PLAYER</div>{/if}
   </section>
   {#if loading}<div class="panel loading">Loading your account…</div>{:else if error}<div class="panel error">{error}</div>{:else if data}
@@ -45,23 +45,10 @@
       {#if data.isVip}<span class="vip-tag"> VIP VERIFIED</span>{:else}<span class="standard-tag">STANDARD</span>{/if}
     </section>
     <section class="profile-editor panel"><div><div class="eyebrow">PROFILE DETAILS</div><h2>Personalize your profile<span>.</span></h2><p>Choose the display name shown on your account. Your sign-in email will not change.</p></div><form onsubmit={saveProfile}><label for="display-name">DISPLAY NAME</label><input id="display-name" bind:value={displayName} minlength="2" maxlength="32" placeholder="Your display name" required/><button disabled={savingProfile}>{savingProfile ? 'SAVING…' : 'SAVE PROFILE'} <span>→</span></button>{#if profileNotice}<small class:success={profileNotice==='Profile updated successfully.'} class="profile-notice">{profileNotice}</small>{/if}</form></section>
-    <section class="stat-grid">
-      <article class="stat-card balance-card"><div class="balance-top"><span class="wallet-mark">▣</span><small>MY WALLET</small><span class="demo-label">DEMO CREDITS</span></div><strong>{money(data.balance)}</strong><span>Available balance · complimentary credits, no cash value</span><div class="balance-actions"><a href="/wallet?tab=transactions">Wallet activity <b>↗</b></a><span>USD <i>•</i> Balance</span></div></article>
-      <article class="stat-card"><small>MEMBERSHIP</small><strong>{data.isVip ? 'VIP' : 'PLAYER'}</strong><span>{data.isVip ? 'Exclusive member access' : 'Standard Future access'}</span></article>
-      <article class="stat-card"><small>WALLET ADJUSTMENTS</small><strong>{data.transactions?.length || 0}</strong><span>Recent admin wallet operations</span></article>
-    </section>
     {#if data.isVip}
       <section class="vip-panel panel"><div class="vip-icon"></div><div><div class="eyebrow">EXCLUSIVE MEMBER BENEFITS</div><h2>Welcome to Future VIP.</h2><p>Your account includes the VIP badge, access to the private member area and full administrator control tools.</p></div><a href="/admin">OPEN CONTROL CENTER ↗</a></section>
     {/if}
-    <section class="activity panel">
-      <div class="section-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h2>Wallet history<span>.</span></h2></div><a href="/wallet">Wallet ↗</a> <a href="/settings">Account settings ↗</a></div>
-      {#if data.transactions?.length}
-        <div class="table-scroll"><table><thead><tr><th>OPERATION</th><th>AMOUNT</th><th>PREVIOUS</th><th>NEW BALANCE</th><th>DATE</th></tr></thead><tbody>
-          {#each data.transactions as tx}<tr><td><b>{tx.action}</b><small>{tx.adminUsername || 'Future admin'}</small></td><td>{money(tx.amount)}</td><td>{money(tx.oldBalance)}</td><td>{money(tx.newBalance)}</td><td>{date(tx.createdAt)}</td></tr>{/each}
-        </tbody></table></div>
-      {:else}<div class="empty"><span>↕</span><b>No wallet adjustments yet</b><small>Administrative wallet changes will appear here.</small></div>{/if}
-      <p class="note">This list currently shows administrator wallet adjustments. Individual game rounds are not yet included in the activity ledger.</p>
-    </section>
+
   {/if}
   <footer>FUTURE · YOUR ACCOUNT CENTER</footer>
 </main>
@@ -103,4 +90,33 @@
 .balance-actions{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff13;margin-top:16px;padding-top:11px;color:#8c9b87;font-size:8px}
 .balance-actions a{color:#8ceee2;text-decoration:none;font-weight:850}.balance-actions a b{font-size:13px;margin-left:4px}.balance-actions i{font-style:normal;color:#35d7c5;padding:0 4px}
 @media(max-width:700px){.stat-grid{grid-template-columns:1fr}.balance-card{min-height:170px}.profile-card{min-height:180px}}
+
+:global(.account-page){min-height:100vh!important;padding:0 clamp(16px,5vw,76px) 45px!important;background:#101010!important;color:#eee!important;font-family:Manrope,Arial,sans-serif!important}
+:global(.account-head){height:76px!important;background:transparent!important;border-bottom:1px solid #303030!important}
+:global(.account-head .brand){font:700 19px 'Space Grotesk',sans-serif!important;letter-spacing:.16em!important;color:#eee!important}
+:global(.account-head nav){display:flex!important;gap:22px!important}
+:global(.account-head nav a){font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important;color:#999!important}
+:global(.account-head nav a:hover){color:#fff!important}
+:global(.account-hero){max-width:1300px!important;margin:48px auto 22px!important;padding:0 0 22px!important;border-bottom:1px solid #333!important;background:transparent!important}
+:global(.account-hero .eyebrow),:global(.account-page .eyebrow){font:9px 'DM Mono',monospace!important;letter-spacing:.12em!important;color:#888!important}
+:global(.account-hero h1){font:600 clamp(42px,6vw,68px) 'Space Grotesk',sans-serif!important;letter-spacing:-.07em!important;color:#eee!important}
+:global(.account-hero h1 span){color:#777!important}
+:global(.account-hero p){font-size:11px!important;color:#999!important}
+:global(.member-seal),:global(.vip-seal),:global(.profile-card),:global(.profile-editor),:global(.vip-panel){background:#171717!important;border:1px solid #383838!important;border-radius:0!important;box-shadow:none!important;color:#eee!important}
+:global(.member-seal),:global(.vip-seal){padding:12px!important;font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+:global(.profile-card){max-width:1300px!important;margin:0 auto 14px!important;padding:19px!important}
+:global(.profile-card .avatar){border-radius:50%!important;background:#262626!important;border:1px solid #555!important;color:#eee!important}
+:global(.profile-card .identity b){font:600 16px 'Space Grotesk',sans-serif!important;color:#eee!important}
+:global(.profile-card .identity small){font-size:9px!important;color:#888!important}
+:global(.profile-card .vip-tag),:global(.profile-card .standard-tag){background:#252525!important;border:1px solid #555!important;border-radius:0!important;color:#ddd!important;font:8px 'DM Mono',monospace!important}
+:global(.profile-editor){max-width:1300px!important;margin:0 auto 14px!important;padding:22px!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:30px!important}
+:global(.profile-editor h2),:global(.vip-panel h2){font:600 23px 'Space Grotesk',sans-serif!important;color:#eee!important}
+:global(.profile-editor p),:global(.vip-panel p){font-size:11px!important;line-height:1.8!important;color:#999!important}
+:global(.profile-editor form){display:grid!important;gap:9px!important}
+:global(.profile-editor label){font:9px 'DM Mono',monospace!important;color:#999!important}
+:global(.profile-editor input){height:43px!important;background:#101010!important;border:1px solid #444!important;border-radius:0!important;color:#eee!important;padding:0 12px!important}
+:global(.profile-editor button),:global(.vip-panel>a){min-height:42px!important;padding:0 14px!important;background:#e5e5df!important;border:1px solid #e5e5df!important;border-radius:0!important;color:#111!important;font:700 9px 'DM Mono',monospace!important}
+:global(.vip-panel){max-width:1300px!important;margin:14px auto!important;padding:20px!important}
+:global(.account-page footer){max-width:1300px!important;margin:30px auto 0!important;padding-top:18px!important;border-top:1px solid #333!important;color:#777!important;font:8px 'DM Mono',monospace!important;letter-spacing:.1em!important}
+@media(max-width:760px){:global(.account-page){padding:0 14px 32px!important}:global(.account-head){height:64px!important}:global(.account-head nav){gap:10px!important}:global(.account-head nav a){font-size:8px!important}:global(.account-hero){margin-top:30px!important;align-items:flex-start!important;gap:14px!important}:global(.profile-editor){grid-template-columns:1fr!important;gap:16px!important}:global(.profile-card){align-items:flex-start!important;flex-wrap:wrap!important}}
 </style>

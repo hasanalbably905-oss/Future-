@@ -1,9 +1,9 @@
 <script>
   import { onMount } from 'svelte';
   let active = 'account', email = '—', joined = '—', isVip = false;
-  let language = 'English', sounds = true, showActivity = false, theme = 'Dark', currency = 'USD', hideRestricted = true, displayCryptoCash = true;
+  let language = 'English', sounds = true, showActivity = false, theme = 'Dark', currency = 'USD', hideRestricted = true;
   let currentPassword = '', newPassword = '', confirmPassword = '';
-  let transactionHistory = [], notice = '', busy = false;
+  let notice = '', busy = false;
   const sections = [
     {id:'account',icon:'◉',name:'Account Details',desc:'Profile details and membership'},
     {id:'statistics',icon:'▥',name:'Statistics',desc:'Your account overview'},
@@ -11,7 +11,6 @@
     {id:'privacy',icon:'◇',name:'Privacy',desc:'Manage your activity visibility'},
     {id:'security',icon:'⌑',name:'Security',desc:'Password and account protection'},
     {id:'verification',icon:'✓',name:'Verification',desc:'Account verification status'},
-    {id:'transactions',icon:'↕',name:'Transactions',desc:'Your wallet activity'}
   ];
   onMount(async () => {
     try {
@@ -21,8 +20,6 @@
       email = data.email || '—';
       joined = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : '—';
       isVip = !!data.isVip;
-      const summary = await fetch('/api/account/summary',{cache:'no-store'});
-      if (summary.ok) transactionHistory = (await summary.json()).transactions || [];
     } catch {}
     try {
       const saved = JSON.parse(localStorage.getItem('future-preferences') || '{}');
@@ -32,11 +29,10 @@
       theme = saved.theme || 'Dark';
       currency = saved.currency || 'USD';
       hideRestricted = saved.hideRestricted !== false;
-      displayCryptoCash = saved.displayCryptoCash !== false;
-    } catch {}
+          } catch {}
   });
   function savePreferences() {
-    localStorage.setItem('future-preferences',JSON.stringify({language,sounds,showActivity,theme,currency,hideRestricted,displayCryptoCash}));
+    localStorage.setItem('future-preferences',JSON.stringify({language,sounds,showActivity,theme,currency,hideRestricted}));
     notice='Your preferences were saved on this device.';
   }
   async function changePassword(event) {
@@ -94,7 +90,6 @@
             <label class="field-label" for="currency">DISPLAY CURRENCY</label><select id="currency" bind:value={currency}><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="IQD">IQD — Iraqi Dinar</option></select>
             <label class="field-label" for="language">LANGUAGE</label><select id="language" bind:value={language}><option>English</option><option>العربية</option></select>
             <div class="toggle-row"><div><b>Hide restricted content</b><small>Hide games unavailable in your region.</small></div><input type="checkbox" bind:checked={hideRestricted}/></div>
-            <div class="toggle-row"><div><b>Display crypto in cash</b><small>Show supported balances as an estimated cash value.</small></div><input type="checkbox" bind:checked={displayCryptoCash}/></div>
             <div class="toggle-row"><div><b>Game sounds</b><small>Allow sound effects during games.</small></div><input type="checkbox" bind:checked={sounds}/></div>
             <button class="save-btn" onclick={savePreferences}>Save preferences <span>→</span></button>
           </div>
@@ -121,23 +116,12 @@
         {:else if active==='statistics'}
           <div class="settings-card"><h3>Account statistics</h3><p class="card-help">A summary of the information currently recorded by Future.</p>
             <div class="detail-row"><div><small>MEMBER SINCE</small><b>{joined}</b></div></div>
-            <div class="detail-row"><div><small>WALLET ADJUSTMENTS</small><b>{transactionHistory.length}</b></div></div>
             <div class="detail-row"><div><small>MEMBERSHIP</small><b>{isVip?'VIP':'Standard player'}</b></div></div>
             <div class="empty-state"><span>▥</span><b>Game statistics are not available yet</b><small>Game-round tracking has not been enabled.</small></div>
           </div>
-        {:else if active==='transactions'}
-          <div class="settings-card"><h3>Transactions</h3><p class="card-help">Recent wallet adjustments. Individual game rounds are not currently recorded here.</p>
-            {#if transactionHistory.length}
-              <div class="activity-list">{#each transactionHistory as tx}
-                <div class="activity-row"><div><b>{tx.action}</b><small>{tx.createdAt?new Date(tx.createdAt).toLocaleString():'—'}</small></div><strong>{tx.action==='subtract'?'−':'+'}{money(tx.amount)}</strong></div>
-              {/each}</div>
-            {:else}
-              <div class="empty-state"><span>↕</span><b>No transactions yet</b><small>Administrative wallet changes will appear here.</small></div>
-            {/if}
-          </div>
         {/if}
       </section>
-      <aside class="settings-aside"><div class="aside-card"><div class="aside-orb">F<span>.</span></div><b>YOUR FUTURE ACCOUNT</b><p>One place to manage your details, preferences and account security.</p><div class="aside-line"></div><small>FUTURE · ACCOUNT CENTER</small></div></aside>
+      <aside class="settings-aside"><div class="aside-card"><div class="aside-orb">01</div><b>YOUR FUTURE ACCOUNT</b><p>One place to manage your details, preferences and account security.</p><div class="aside-line"></div><small>FUTURE · ACCOUNT CENTER</small></div></aside>
     </div>
     <footer class="settings-footer"><span>FUTURE</span><span>ACCOUNT SETTINGS</span></footer>
   </main>
@@ -160,4 +144,29 @@
 @keyframes settingsReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:950px){.settings-layout{grid-template-columns:1fr}.settings-aside{display:none}}
 @media(max-width:760px){.settings-side{position:relative;inset:auto;width:auto;padding:16px;display:block;border-right:0;border-bottom:1px solid #27384c}.settings-side .brand{display:inline-block}.settings-side .side-caption,.settings-side .back-link,.settings-side .side-bottom{display:none}.settings-side .section-caption{display:block;margin:16px 0 9px}.settings-side .settings-nav{display:inline-flex;width:auto;margin:3px;padding:9px 11px;font-size:10px}.settings-side .settings-nav .nav-arrow{display:none}.settings-main{margin:0;padding:0 16px}.settings-header{min-height:125px;gap:12px}.settings-header h1{font-size:32px}.settings-header p{max-width:210px;line-height:1.6}.profile-pill{max-width:145px}.profile-pill>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settings-layout{display:block;padding:22px 0}.settings-aside{display:none}.settings-card{padding:17px}.section-heading h2{font-size:17px}}
+
+:global(.settings-shell){min-height:100vh!important;background:#101010!important;color:#eee!important;font-family:Manrope,Arial,sans-serif!important}
+:global(.settings-side){background:#151515!important;border-right:1px solid #303030!important}
+:global(.settings-side .brand),:global(.settings-main .brand){font:700 19px 'Space Grotesk',sans-serif!important;letter-spacing:.16em!important;color:#eee!important}
+:global(.settings-side .side-caption),:global(.settings-side .side-bottom),:global(.settings-main .eyebrow){font:9px 'DM Mono',monospace!important;letter-spacing:.1em!important;color:#888!important}
+:global(.settings-side .back-link),:global(.settings-side .settings-nav){color:#aaa!important;border-radius:0!important}
+:global(.settings-side .settings-nav.chosen),:global(.settings-side .settings-nav:hover){background:#252525!important;border:1px solid #555!important;color:#fff!important}
+:global(.settings-main){background:#101010!important}
+:global(.settings-header){border-bottom:1px solid #333!important}
+:global(.settings-header h1){font:600 clamp(38px,5vw,56px) 'Space Grotesk',sans-serif!important;letter-spacing:-.07em!important;color:#eee!important}
+:global(.settings-header h1 span){color:#777!important}
+:global(.settings-header p),:global(.settings-content p),:global(.settings-aside p){color:#929292!important;font-size:11px!important;line-height:1.8!important}
+:global(.settings-card),:global(.settings-aside .aside-card){background:#171717!important;border:1px solid #383838!important;border-radius:0!important;box-shadow:none!important}
+:global(.settings-card h3),:global(.settings-content h2){font:600 21px 'Space Grotesk',sans-serif!important;color:#eee!important}
+:global(.settings-card input:not([type=checkbox])),:global(.settings-card select){min-height:42px!important;background:#101010!important;border:1px solid #444!important;border-radius:0!important;color:#eee!important}
+:global(.settings-card .field-label){font:9px 'DM Mono',monospace!important;color:#999!important;letter-spacing:.1em!important}
+:global(.settings-card .detail-row){border-bottom:1px solid #333!important}
+:global(.settings-card .detail-row small){font:8px 'DM Mono',monospace!important;color:#888!important}
+:global(.settings-card .detail-row b){font-size:11px!important;color:#eee!important}
+:global(.settings-card .save-btn){min-height:43px!important;background:#e5e5df!important;color:#111!important;border:1px solid #e5e5df!important;border-radius:0!important;font:700 9px 'DM Mono',monospace!important}
+:global(.settings-card .account-link){color:#ddd!important}
+:global(.settings-card .status-tag),:global(.settings-card .vip-note),:global(.settings-content .notice){background:#222!important;border:1px solid #444!important;border-radius:0!important;color:#ccc!important}
+:global(.settings-aside .aside-orb){width:52px!important;height:52px!important;display:grid!important;place-items:center!important;border:1px solid #555!important;border-radius:50%!important;background:#222!important;color:#eee!important;font:11px 'DM Mono',monospace!important}
+:global(.settings-shell .settings-layout){gap:18px!important}
+@media(max-width:760px){:global(.settings-shell){display:block!important}:global(.settings-side){position:relative!important;width:auto!important;padding:18px!important;border-right:0!important;border-bottom:1px solid #333!important}:global(.settings-side .settings-nav){display:inline-flex!important;width:auto!important;margin:4px!important}:global(.settings-main){padding:18px!important}:global(.settings-layout){grid-template-columns:1fr!important}}
 </style>
