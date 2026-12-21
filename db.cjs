@@ -256,13 +256,13 @@ async function getPlayerWallets(email) {
   return rows.map(w=>({...w,balance:Number(w.balance)}));
 }
 async function listPlayerTransfers(email) {
-  if (!pool) return (fallback.assetTransfers||[]).filter(t=>t.senderEmail===email||t.receiverEmail===email).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,100);
+  if (!pool) return (fallback.assetTransfers||[]).filter(t=>t.senderEmail===email||t.receiverEmail===email).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,100).map(t=>({...t,direction:t.senderEmail===email?'sent':'received'}));
   const {rows}=await pool.query('SELECT id,sender_email AS "senderEmail",receiver_email AS "receiverEmail",currency,amount::text AS amount,wallet_address AS address,created_at AS "createdAt" FROM player_currency_transfers WHERE sender_email=$1 OR receiver_email=$1 ORDER BY created_at DESC LIMIT 100',[email]);
   return rows.map(t=>({...t,amount:Number(t.amount),direction:t.senderEmail===email?'sent':'received'}));
 }
 async function transferPlayerCurrency(senderEmail,address,currency,amount) {
   currency=String(currency||'').toUpperCase();
-  if (!PLAYER_CURRENCIES.includes(currency) || !Number.isFinite(amount) || amount<=0 || amount>1e18 || Math.round(amount*1e8)!==amount*1e8) throw new Error('Enter a valid currency and amount (up to 8 decimal places).');
+  if (!PLAYER_CURRENCIES.includes(currency) || !Number.isFinite(amount) || amount<=0 || amount>=1e18 || Math.round(amount*1e8)!==amount*1e8) throw new Error('Enter a valid currency and amount (up to 8 decimal places).');
   if (!pool) {
     await ensurePlayerWallets(senderEmail);
     const receiverEntry=Object.values(fallback.assetWallets||{}).find(w=>w.address===address && w.currency===currency);
