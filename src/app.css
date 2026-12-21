@@ -733,3 +733,13 @@ body{background:radial-gradient(ellipse at 70% -12%,#1e455055,transparent 38%),#
 .auth-card-modern .auth-desc{font-size:12px!important}
 .auth-card-modern .auth-submit{min-height:47px!important;border-radius:9px!important}
 @media(max-width:520px){.auth-content{padding:25px 20px!important}.auth-card-modern{width:100%!important;max-height:calc(100dvh - 20px)!important}}
+
+/* Shared mobile navigation */
+.thrill-mobile-nav{display:none}
+@media(max-width:760px){
+  .thrill-mobile-nav{position:fixed;z-index:60;inset:auto 0 0;display:flex;justify-content:space-around;align-items:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#151d27f5;border-top:1px solid #34414e;backdrop-filter:blur(16px)}
+  .thrill-mobile-nav a,.thrill-mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:55px;padding:3px 7px;border:0;background:transparent;color:#91a1b1;text-decoration:none;font-size:17px}
+  .thrill-mobile-nav small{font-size:8px;color:inherit}
+  .thrill-mobile-nav .current{color:#58e1ce}
+  .main-area{padding-bottom:74px!important}
+}
