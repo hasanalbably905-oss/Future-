@@ -283,7 +283,7 @@ async function transferPlayerCurrency(senderEmail,address,currency,amount) {
   try {
     await client.query('BEGIN');
     await client.query('INSERT INTO player_currency_wallets(email,currency,address,balance) VALUES($1,$2,$3,0) ON CONFLICT(email,currency) DO NOTHING',[senderEmail,currency,newWalletAddress(currency)]);
-    const target=await client.query('SELECT email,address FROM player_currency_wallets WHERE address=$1 AND currency=$2 FOR UPDATE',[String(address||''),currency]);
+    const target=await client.query('SELECT email,address FROM player_currency_wallets WHERE address=$1 AND currency=$2',[String(address||''),currency]);
     if(!target.rowCount) throw new Error('Wallet address not found for this currency.');
     const receiverEmail=target.rows[0].email;
     if(receiverEmail===senderEmail) throw new Error('You cannot transfer to your own wallet.');
