@@ -14,7 +14,7 @@
   let mobileMenu = false;
   let gameSearch = '';
   let gameCategory = 'All';
-  const gameMatches = (name, category) => { const queryMatch = !gameSearch || name.toLowerCase().includes(gameSearch.toLowerCase()); const categoryMatch = gameCategory === 'All' || gameCategory === 'Originals' || (gameCategory === 'Popular' && ['Crash', 'Keno'].includes(name)) || category === gameCategory; return queryMatch && categoryMatch; };
+  const gameMatches = (name, category) => { const queryMatch = !gameSearch || name.toLowerCase().includes(gameSearch.toLowerCase()); const categoryMatch = gameCategory === 'All' || (gameCategory === 'Popular' ? ['Crash', 'Keno'].includes(name) : category === gameCategory); return queryMatch && categoryMatch; };
   let googleEnabled = false;
   let emailEnabled = false;
   let resetToken = '';
